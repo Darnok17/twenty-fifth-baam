@@ -1,13 +1,38 @@
 {
-  "name": "twenty-fifth-baam",
+  "name": "baam-showcase",
   "private": true,
-  "version": "0.1.0",
-  "description": "Fan-made Tower of God character page for Twenty-Fifth Baam with an interactive 3D model.",
+  "version": "0.0.0",
+  "type": "module",
   "scripts": {
-    "start": "serve site -l 5173",
-    "dev": "serve site -l 5173"
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:artifact": "node scripts/encode-model.mjs && vite build --mode artifact",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "gsap": "^3.15.1",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "suspend-react": "^0.1.3",
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "serve": "^14.2.8"
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
   }
 }

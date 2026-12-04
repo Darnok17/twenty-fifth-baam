@@ -1,0 +1,199 @@
+{
+  "name": "Twenty-Fifth Baam",
+  "glyph": "밤",
+  "nativeName": "스물다섯번째 밤",
+  "scope": "Covers Seasons 1 and 2",
+  "model": {
+    "scale": 2.3
+  },
+  "credit": {
+    "title": "Tower of God - The 25th Baam (3D Model)",
+    "author": "HiGuys920",
+    "authorUrl": "https://sketchfab.com/higuys920",
+    "source": "https://sketchfab.com/3d-models/tower-of-god-the-25th-baam-3d-model-dl-c8b01e23f39447a4ba50171a92d98ab0",
+    "license": "CC BY 4.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/"
+  },
+  "statsNote": "Fan ratings out of 100, not canon.",
+  "stats": [
+    {
+      "label": "Shinsu control",
+      "desc": "How precisely he can shape and move shinsu.",
+      "p1": 72,
+      "p2": 97
+    },
+    {
+      "label": "Growth rate",
+      "desc": "How fast he improves. His most frightening trait.",
+      "p1": 99,
+      "p2": 99
+    },
+    {
+      "label": "Raw power",
+      "desc": "The sheer force behind his attacks.",
+      "p1": 48,
+      "p2": 88
+    },
+    {
+      "label": "Technique",
+      "desc": "The range and polish of the techniques he can use.",
+      "p1": 34,
+      "p2": 90
+    },
+    {
+      "label": "Speed",
+      "desc": "Movement and reaction speed in a fight.",
+      "p1": 52,
+      "p2": 84
+    },
+    {
+      "label": "Durability",
+      "desc": "How much punishment he can take and keep going.",
+      "p1": 58,
+      "p2": 80
+    }
+  ],
+  "positions": [
+    {
+      "name": "Fisherman",
+      "desc": "The front line. Fishermen charge into the enemy and do most of the close-range fighting."
+    },
+    {
+      "name": "Spear Bearer",
+      "desc": "Long-range attackers who throw spears from behind the front line, and can still fight up close when they have to.",
+      "teammate": "Rak"
+    },
+    {
+      "name": "Light Bearer",
+      "desc": "Runs Lighthouses to map the battlefield, relay information and direct the team.",
+      "teammate": "Khun"
+    },
+    {
+      "name": "Scout",
+      "desc": "Moves ahead to gather information and backs up the Fisherman."
+    },
+    {
+      "name": "Wave Controller",
+      "desc": "Controls the flow of a battle with shinsu, supporting the team or hitting a wide area at once.",
+      "held": true
+    }
+  ],
+  "positionNote": "Assigned at the Position Test on the Second Floor.",
+  "eras": {
+    "p1": {
+      "tab": "Part 1",
+      "title": "The Irregular",
+      "aka": "Season 1",
+      "lede": [
+        "Baam grew up alone in a dark cave until a girl named Rachel found him. When she left to climb the Tower, he opened its door himself and went in after her. People who enter that way are called Irregulars, and the Tower has never quite known what to do with them.",
+        "On the Second Floor he is quiet, trusting and new to everything, and he picks up shinsu faster than the instructors can explain it."
+      ],
+      "profile": [
+        {
+          "label": "Status",
+          "value": "Irregular"
+        },
+        {
+          "label": "Rank",
+          "value": "Regular"
+        },
+        {
+          "label": "Position",
+          "value": "Wave Controller"
+        },
+        {
+          "label": "Floor",
+          "value": "Second Floor"
+        },
+        {
+          "label": "Height",
+          "value": "168 cm"
+        },
+        {
+          "label": "Team",
+          "value": "Khun and Rak"
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Shinsu control",
+          "detail": "Raw talent that keeps surprising the Rankers watching him."
+        },
+        {
+          "name": "Quick study",
+          "detail": "Learns in days what other Regulars take months to get."
+        }
+      ]
+    },
+    "p2": {
+      "tab": "Part 2",
+      "title": "Jyu Viole Grace",
+      "aka": "Season 2",
+      "lede": [
+        "Years later Baam resurfaces under another name, Jyu Viole Grace, as a Slayer Candidate for FUG. He is colder and far stronger, and he keeps his old friends at a distance to protect them.",
+        "His control of shinsu is now in another league, and he fights with Thorn and the Ignition Weapon Green April."
+      ],
+      "profile": [
+        {
+          "label": "Alias",
+          "value": "Jyu Viole Grace"
+        },
+        {
+          "label": "Affiliation",
+          "value": "FUG, Slayer Candidate"
+        },
+        {
+          "label": "Position",
+          "value": "Wave Controller"
+        },
+        {
+          "label": "Ignition weapon",
+          "value": "Green April"
+        },
+        {
+          "label": "Height",
+          "value": "180 cm"
+        },
+        {
+          "label": "Team",
+          "value": "Team Sweet & Sour"
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Shinsu control",
+          "detail": "Fine, precise control, with several Baangs at once."
+        },
+        {
+          "name": "Mimicry",
+          "detail": "Copies a technique after seeing it once or twice."
+        },
+        {
+          "name": "Thorn",
+          "detail": "Carries fragments of the legendary weapon Thorn."
+        },
+        {
+          "name": "Green April",
+          "detail": "A needle-shaped Ignition Weapon that bonded with him."
+        }
+      ]
+    }
+  },
+  "shinsu": {
+    "baang": {
+      "ko": "방",
+      "name": "Baang",
+      "desc": "How many separate units of shinsu he holds."
+    },
+    "myun": {
+      "ko": "면",
+      "name": "Myun",
+      "desc": "How large each unit is."
+    },
+    "soo": {
+      "ko": "수",
+      "name": "Soo",
+      "desc": "How dense the shinsu inside is."
+    }
+  }
+}

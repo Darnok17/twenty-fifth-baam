@@ -2,12 +2,18 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Serve site",
+      "label": "dev",
       "type": "npm",
-      "script": "start",
+      "script": "dev",
       "isBackground": true,
-      "problemMatcher": [],
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^x^" },
+        "background": { "activesBegin": ".", "beginsPattern": "VITE", "endsPattern": "Local:" }
+      },
       "group": { "kind": "build", "isDefault": true }
-    }
+    },
+    { "label": "build", "type": "npm", "script": "build", "problemMatcher": ["$tsc"] },
+    { "label": "lint", "type": "npm", "script": "lint", "problemMatcher": [] }
   ]
 }
