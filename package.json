@@ -1,0 +1,13 @@
+{
+  "name": "twenty-fifth-baam",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Fan-made Tower of God character page for Twenty-Fifth Baam with an interactive 3D model.",
+  "scripts": {
+    "start": "serve site -l 5173",
+    "dev": "serve site -l 5173"
+  },
+  "devDependencies": {
+    "serve": "^14.2.8"
+  }
+}

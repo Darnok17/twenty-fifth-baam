@@ -1,0 +1,6 @@
+{
+  "liveServer.settings.root": "/site",
+  "liveServer.settings.port": 5173,
+  "files.exclude": { "**/node_modules": true },
+  "search.exclude": { "site/assets/*.js": true, "site/baam.b64.txt": true }
+}
