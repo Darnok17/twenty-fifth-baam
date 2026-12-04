@@ -126,6 +126,11 @@ function CharacterModel({ url, scale }: { url: string; scale: number }) {
   // Normalize: whatever size the file was exported at, make it `scale` units tall
   // and stand its feet on y = 0. Saves fiddling with numbers per model.
   const normalized = useMemo(() => {
+    // The loaded scene is cached and shared, and this can run more than once (React
+    // StrictMode runs it twice in dev), so reset first; otherwise the second pass measures
+    // the already-scaled model, computes a factor of 1, and undoes the scaling.
+    scene.scale.setScalar(1)
+    scene.position.set(0, 0, 0)
     const box = new THREE.Box3().setFromObject(scene)
     const size = box.getSize(new THREE.Vector3())
     const s = scale / size.y
