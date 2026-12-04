@@ -10,6 +10,7 @@ npm install
 npm run dev             # local dev server
 npm run build           # production build -> dist/ (deploy this to Vercel / Cloudflare Pages)
 npm run lint            # oxlint
+npm run check:content   # spoiler/content rules for src/content/*.json (also runs before both builds)
 npm run build:artifact  # build for the Claude artifact preview -> dist-artifact/
 ```
 
@@ -29,7 +30,12 @@ npm run build:artifact  # build for the Claude artifact preview -> dist-artifact
 ## Where things live
 | File | What it does |
 |---|---|
-| `src/data/baam.json` | All text and stats, with separate Part 1 and Part 2 content. Edit this to change content, or copy it to make another character. |
+| `src/content/baam.json` | All text and stats, with separate Part 1 and Part 2 content. Every story claim carries `episodes`, `verified` and `season`. Edit this to change content. |
+| `src/content/types.ts` | Types for all content: the character profile, plus the chapters/panels, characters and floors used by the upcoming story strip. |
+| `src/content/chapters.json` · `characters.json` · `floors.json` | Story strip and codex content (empty for now). |
+| `src/content/ledger.md` | The canon ledger: every story claim, where it's used, its episode range, and the VERIFY checklist. |
+| `scripts/check-content.mjs` | Fails the build if any content goes past episode 450, lacks an episode reference, or is missing fields. Prints what still needs verifying. |
+| `docs/overhaul/PLAN.md` | The plan for the webtoon-style overhaul, with a status entry per milestone. |
 | `src/App.tsx` | Page layout. Lazy-loads the 3D scene and starts the model download immediately. |
 | `src/components/Scene.tsx` | The 3D scene: model loading, anime outline, camera sweep, shinsu orb, lighting, post-processing, adaptive quality. |
 | `src/components/TowerWorld.tsx` | The Tower backdrop, shinsu water, ripples, click shockwave, rising shinsu particles. |

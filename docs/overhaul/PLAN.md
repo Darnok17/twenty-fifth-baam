@@ -1,0 +1,270 @@
+# Twenty-Fifth Baam: immersive webtoon overhaul (plan)
+
+## Context
+The site today is a split page: a 3D Baam in front of a procedural Tower on the left, and a character sheet on the right (bio, facts, position tabs, fan stat bars, abilities), with a Part 1/Part 2 toggle. The goal is to turn it into a vertical, scroll-driven experience that reads like a Tower of God webtoon: panels, gutters, lettering, SFX, a mood for each arc, and a 3D scene that the story drives. All content must stay within **episodes 1–450**.
+
+Notes from reading the code:
+- The StrictMode scale fix is already **committed** (`562c025`, `src/components/Scene.tsx:131-136`), and the tree is clean. Keep it. `CharacterModel` moves unchanged.
+- `gsap@3.15.1` is installed but never imported. We'll use it for ScrollTrigger.
+- `package.json` uses caret ranges, and the lockfile pins what's actually installed (three 0.187.0, fiber 9.8.2, drei 10.7.9, postprocessing 3.2.2, react 19.3.1, vite 8.4.1, tailwind 4.3.5). New dependencies get **exact** versions with no caret.
+- The 3D chunk is about 1.3 MB, the model 882 KB, and the main JS 238 KB.
+
+---
+
+## 0. Spoiler audit of current content (cutoff ep 450)
+
+Verdict: no item in `src/data/baam.json` / README / `index.html` is obviously past ep 450. Season 1 and Season 2 both end before 450 in Webtoon's global numbering (as far as I know Season 2 ends around #417). **I'm not certain of that boundary**, so it's open question 1.
+
+| Item | Status |
+|---|---|
+| Cave, Rachel, opening the door, "Irregular" | OK (ep 1) |
+| Position Test on the Second Floor; Baam Wave Controller, Khun Light Bearer, Rak Spear Bearer | OK (Season 1) |
+| Jyu Viole Grace, FUG Slayer Candidate, colder, distancing from friends | OK (opening of Season 2) |
+| Thorn fragments, Green April, several Baangs, mimicry | OK (Season 2). **Flag:** "needle-shaped" / "bonded with him" wording should be checked |
+| Baang / Myun / Soo terminology | OK (introduced in Season 2) |
+| **Heights 168 cm / 180 cm** | **Flag:** these look like fan-wiki numbers, not confirmed. Verify or remove |
+| **"Team Sweet & Sour"** as Part 2 team | **Flag:** check where and when that name is used, and the roster |
+| "Covers Seasons 1 and 2", the og/meta copy | OK if Season 2 ends ≤ 450 (Q1) |
+| Stats | Labelled fan ratings; fine |
+
+These are excluded by default even where they might come before 450, because the episode they land on is uncertain or they are major lineage reveals: Baam's parentage or family names, anything Season 3, the Hell Train's later stations and its finale, and any fight whose arc boundary I can't place confidently.
+
+**Process so this stays enforced:** every story-bearing content entry carries `episodes: [from, to]` and `verified: boolean`. A script fails the build if any episode is over 450 or any entry has no episode reference. Unverified entries render with a dev-only "VERIFY" badge, and the build prints a checklist for you.
+
+---
+
+## 1. Creative direction
+
+**Reading model:** a single centered "episode strip" column, about 720px wide on desktop (the width of a webtoon reader) and full-bleed on phones. Panels stack vertically with black or white gutters. Gutter height is pacing: a long empty gutter means a pause or time passing, and a tight stack means action. Some panels are **windows**, transparent cut-outs through which the persistent 3D scene shows. The camera cuts or dollies as each window scrolls through.
+
+**Panel vocabulary** (all original CSS/SVG/3D, nothing traced from official art):
+- Narration boxes: rectangular caption boxes, color-keyed by arc.
+- Speech bubbles: SVG with a tail; ragged edge for shouting; dashed outline for whispers or thoughts. The speaker name is visually hidden but read by screen readers. **Dialogue is original paraphrase, not quoted translation lines** (Q4).
+- SFX lettering: large skewed display type with stroke and drop color, in two layers, Korean hangul over English, e.g. 쿠웅 / KRRM, 파앗 / FWAP, 쏴아 / SHAAA. Animated with a scale-pop on enter.
+- Impact panels: radial speed lines, a halftone screen, and a panel-border break where a shinsu blast spills over the gutter.
+- Panel-break transitions: tilted borders for action, a slow fade to black for scene changes, and a "page tear" (an SVG mask driven by scroll) for the Part 1 → Part 2 gap.
+
+**Typography:**
+- Reading text stays IBM Plex Sans.
+- Lettering in bubbles: **Shantell Sans** (OFL, variable, hand-lettered feel, still very readable).
+- English SFX: **Bangers** (OFL).
+- Hangul SFX: **Black Han Sans** (OFL), subset to the glyphs used, the same way the existing Noto Serif KR subset is made.
+- The Noto Serif KR 밤 glyph stays as the signature.
+
+**Palettes (mood per arc; tokens on `<html data-mood>`, generalizing today's `data-era`):**
+- `cave`: near-black with one warm star-point (Rachel's light motif, abstract)
+- `floor-2`: bright paper white and sky blue, crisp ink lines; Part 1 daylight, as today
+- `tests`: warmer paper, cyan shinsu, vermilion accents for action
+- `last-test`: desaturated blue-grey turning to black
+- `viole`: ink black, cold blue, vermilion; today's Part 2 night
+- `workshop` / `hidden-floor` / `train`: variants of the night palette (cyan, violet, sodium-orange)
+
+Shinsu is always cyan-to-white water, and in the 3D scene it always appears as fluid light.
+
+**Atmosphere:**
+- Shinsu water and particles are always present (reuse from `TowerWorld.tsx`).
+- Fog density and sky color follow mood.
+- The Tower is visible in exterior shots, and the camera climbs it to mark floors.
+
+---
+
+## 2. Structure (the scroll, top to bottom)
+
+The strip is divided into chapters, styled as episode headers ("EP. 01-ish"; arc names only, no claimed episode numbers until they are verified).
+
+1. **Cover / title drop.** The Tower in the night sky. "스물다섯번째 밤 / Twenty-Fifth Baam" letters itself in. Below it: an audio opt-in, the episode list (TOC), and a "skip to the codex" link.
+2. **Prologue: the cave.** Darkness, one point of light, Rachel (a silhouette only), and the door. Interactive moment: **press and hold to open the door**. The 3D scene: a door of light on the shinsu sea, then the camera pushes through.
+3. **Part 1: The Irregular** (`floor-2` / `tests`). Short panel sequences for Season 1 arcs: arrival and the first floors, meeting Khun and Rak, the Second Floor tests, and the Position Test. Episode ranges for each beat go into the ledger and are verified. The 3D scene returns to the day Tower; shinsu ripples grow as Baam learns control.
+4. **The Last Test** (`last-test`). The final test of Season 1 on the Second Floor and the climax of Part 1, where Rachel betrays Baam. Done as a slow, wide-gutter sequence; tone over detail, with an optional spoiler veil (Q6). The "Irregular" theme is not this chapter: it runs through all of Part 1 (chapters 2–3).
+5. **Gap** (page tear). Time passes. A long black gutter, then the night palette fades in.
+6. **Part 2: Jyu Viole Grace** (`viole`, then arc variants). Season 2 arcs in short sequences, each with one SFX "money panel" (a full-impact image) rendered as a 3D window: Thorn shards, Green April, several Baangs. Only arcs whose episode ranges are verified ≤ 450 are included.
+7. **Codex**, the reference section, styled as "bonus pages" after the episodes:
+   - **Character file**: today's sheet (profile, Part 1/2 switch, fan stats), re-styled as a dossier.
+   - **Relationships**: an SVG constellation of Baam's ties (Rachel, Khun, Rak, Endorsi, Anaak, Hwa Ryun, Wangnan, and others), limited to facts established in-range. Each node has one paraphrased line and an episode-range badge.
+   - **Abilities and shinsu lab**: a sticky 3D window with the existing Baang/Myun/Soo sliders and Release, plus explainer panels for each term. Thorn and Green April each get a small 3D showcase.
+   - **Positions**: an interactive "Position Test". Answer 4–5 playful questions, then see which position fits you, with Baam, Khun and Rak marked. Reuses the existing positions data.
+   - **The Tower**: a vertical floor map. Scrolling it drives the camera up the procedural Tower and marks the floors Baam reaches within range (floor numbers verified).
+8. **Credits footer**: keep the CC BY 4.0 model credit exactly, plus the fan-project disclaimer and font licenses.
+
+**How the 3D and the scroll interact:** one persistent, fixed, full-viewport `<Canvas>` sits behind the strip. Each chapter declares a **shot**:
+
+```
+{ camera:{pos,target,fov}, mood, setPiece, shinsu:{baang,myun,soo}, fx:{ripples,particles,speedlines} }
+```
+
+A `ShotDirector` blends between the current and next shot using section progress. Opaque panels cover the canvas. While no window is on screen, rendering pauses, the same way the existing IntersectionObserver pause works.
+
+---
+
+## 3. Interactivity and immersion
+
+- **Scroll-linked camera**, replacing `CameraRig`'s one-time sweep. `OrbitControls` is enabled only inside the shinsu lab and set-piece showcases.
+- **Shinsu FX, reused:**
+  - `ShinsuOrb`/`Baang` keep their behavior; shots drive their parameters.
+  - `Shockwave`, `RisingShinsu` and `waveStrength` fire on SFX panels, so impacts flash bloom (`WaveBloom`).
+  - Pointer head-tracking in `pose.ts` stays.
+- **New procedural set pieces:**
+  - door of light
+  - floating "lighthouse" cubes (Khun's position)
+  - abstract crimson shard swarm (Thorn)
+  - emerald needle with ribbon trail (Green April)
+  - night train silhouette with lit windows
+  - floor rings on the Tower
+
+  All are built from primitives and shaders. No external art.
+- **DOM effects:** SFX pop, a very small panel shake on impacts, speed lines and halftone as CSS/SVG overlays. These are cheaper than post-processing on phones.
+- **Interactive moments:**
+  - hold to open the door
+  - click/tap Release on the money panels
+  - the shinsu lab sliders
+  - the Position Test quiz
+  - relationship nodes you can focus
+  - the Tower climb
+- **Audio (decided: CC0 recordings):** opt-in and muted by default. Short, looped **CC0** ambience recordings (water/sea, deep drone or wind, a soft hum for shinsu, a few impact transients for SFX panels), compressed to small Opus/OGG with an MP3 fallback only if needed, total budget about 1.5 MB, lazy-loaded only after the user turns audio on. Web Audio is used for mixing, looping, crossfades per mood, and a filter or gain on the hum that follows Soo. Each file's source URL, author and CC0 licence is recorded in `src/assets/audio/CREDITS.md` and in the footer. Artifact build: binaries are shipped like the model (base64 text in `public-artifact/` via `scripts/encode-model.mjs`, renamed as needed) or audio is disabled there with a note; decide in M6 and keep each file under the limits. One toggle in the HUD; the choice is remembered in `localStorage` (wrapped in try/catch).
+- **HUD:** a thin top progress bar (reuses the `LoadLine` style) showing the chapter name, plus the episode-list drawer and the audio toggle.
+
+---
+
+## 4. Technical plan
+
+**Architecture**
+- `App.tsx` becomes: `<FixedStage>` (the lazy `Scene`) + `<Strip>` (chapters) + `<Hud>`.
+- `src/lib/store.ts` gains:
+
+  ```
+  chapter, chapterProgress, shotFrom, shotTo, shotMix,
+  mood, audioOn, windowsVisible
+  ```
+
+  The per-frame 3D code reads them via `getState()`, the existing pattern, so there are no React re-renders per frame.
+- `era.ts` is generalized to `mood.ts`: N named palettes, the same `useEra`-style listener API, and blending between moods. `useEra` stays as a wrapper so `TowerWorld.tsx` keeps working while it migrates.
+- `Scene.tsx` is split into modules:
+  - `scene/Character.tsx` (`CharacterModel`, outline, orb, unchanged logic)
+  - `scene/ShotDirector.tsx`
+  - `scene/Lights.tsx`
+  - `scene/Post.tsx`
+  - `scene/setpieces/*.tsx`, lazy, so each mounts only near its chapter
+
+**Libraries (pinned exactly)**
+- Use the already-installed `gsap@3.15.1` with **ScrollTrigger** (bundled with it; all plugins are free) for scrubbed progress and pinning.
+- No Lenis: native scroll is better for accessibility.
+- New packages, font files only: `@fontsource/bangers`, `@fontsource-variable/shantell-sans`. Black Han Sans is a committed subset woff2 (as with the Noto subset).
+
+**Content and data model:** `src/content/`
+- `types.ts`
+- `baam.json` (migrated profile, stats, positions, shinsu terms)
+- `chapters.json`: each panel is one of `narration | bubble | sfx | window | interactive | gutter`
+- `characters.json`
+- `floors.json`
+- `ledger.md`: the human-readable source list for every episode claim
+
+`scripts/check-content.mjs` enforces `episodes` ≤ 450 and required fields. It runs before `build` and `build:artifact`.
+
+**Phones and performance**
+- One canvas; pause while no window is visible. Lazy set pieces. Existing `PerformanceMonitor` → low tier: DPR 1–1.25, `ShinsuWater` resolution 256, or a plain material on very low devices.
+- Particle count is scaled by tier. No `MeshReflectorMaterial` on the low tier.
+- Text-first: the full story reads with WebGL off. `StaticScene` is extended into per-shot SVG/CSS stills.
+- Budget: main JS ≤ 280 KB; the 3D chunk grows by ≤ 150 KB.
+
+**Accessibility**
+- All text is real DOM, never in the canvas. Reading text ≥ 16px.
+- Contrast is checked for every mood, especially lettering on paper.
+- `prefers-reduced-motion`: no scrubbed camera (hard cuts with a crossfade), no shake, no SFX pop, auto-play effects off.
+- Keyboard: skip links, a chapter list drawer (focus-trapped, Esc closes), focusable interactive panels (hold-to-open also works with Space/Enter), and existing slider labels.
+- The canvas is `aria-hidden`, and each window has an sr-only description of its shot. Bubbles are `<figure>`s with the speaker in sr-only text.
+
+**Artifact build (`npm run build:artifact`)**
+- Keep the base64 model path (`.env.artifact`, `scripts/encode-model.mjs`, `public-artifact/`).
+- Audio files are CC0 binaries: ship them base64-encoded like the model, or turn audio off in the artifact build (M6 decides).
+- Fonts are emitted as normal assets, as today. Verify each file is under 16 MB.
+- Add `check-content` to the script chain.
+- Verify ScrollTrigger works inside the artifact iframe (window scroll).
+
+---
+
+## 5. Milestones (files)
+
+**M0: Canon ledger and content model (no visual change)**
+- New: `src/content/types.ts`, `src/content/*.json`, `src/content/ledger.md`, `scripts/check-content.mjs`
+- Move `src/data/baam.json` → `src/content/baam.json`, adding episode refs. Remove or fix the flagged items.
+- Update `package.json` scripts.
+- **Gate: you verify the ledger checklist.**
+
+**M1: Reader shell**
+- Rewrite `src/App.tsx` (fixed stage, strip, HUD).
+- New: `src/components/strip/{Strip,Chapter,Panel,Gutter,Bubble,Caption,Sfx,SceneWindow}.tsx`, `src/components/hud/{Hud,EpisodeList,ProgressLine}.tsx`, `src/lib/scroll.ts` (ScrollTrigger → store)
+- Update `src/index.css` (mood tokens, lettering classes) and the fonts.
+
+**M2: Shot system**
+- New: `src/components/scene/ShotDirector.tsx`, `src/components/mood.ts`
+- Split `Scene.tsx` into `scene/*`. `CameraRig` and the static `OrbitControls` are replaced.
+- Update `era.ts` → wrapper. Update `TowerWorld.tsx` to use the mood hooks.
+
+**M3: Story chapters**
+- Write `chapters.json` content (Prologue → Part 1 → Last Test → Gap → Part 2, verified arcs only), with shots for each.
+
+**M4: Set pieces and FX**
+- New: `src/components/scene/setpieces/{Door,Lighthouses,ThornShards,GreenApril,Train,FloorRings}.tsx`, `src/components/strip/fx/{SpeedLines,Halftone,PageTear}.tsx`
+
+**M5: Codex**
+- Move `StatsPanel.tsx` → `codex/CharacterFile.tsx` (re-styled).
+- New: `codex/{Relationships,ShinsuLab,PositionTest,TowerMap}.tsx`. `ShinsuLab` reuses `ShinsuControls.tsx`.
+
+**M6: Audio, accessibility, performance, docs**
+- New: `src/lib/audio.ts`, `src/components/hud/AudioToggle.tsx`
+- Extend `SceneFallback.tsx` with stills.
+- Update the README, the `index.html` meta, and `og.jpg` (an original render).
+
+---
+
+## Open questions
+1. **Episode numbering**: does "450" mean Webtoon's global episode number (where, I believe, Season 2 ends around #417)? *Default: yes.*
+2. **Season 3 (#418–450)**: should it be included? I can't place its early events confidently. *Default: stop at the end of Season 2. You'd add Season 3 beats yourself after checking them.*
+3. **Lineage reveals and other major twists** within range: *Default: omit.*
+4. **Dialogue**: *Default: original paraphrase only, no verbatim translation quotes.*
+5. **Desktop layout**: *Default: centered strip over a full-bleed 3D stage, with the split layout dropped.*
+6. **Spoiler veil** (tap to reveal) on in-range twists such as the Last Test, for newer readers? *Default: yes, optional.*
+7. **Audio**: **decided: CC0 recordings** (see section 3).
+8. **Heights and "Team Sweet & Sour"**: keep them after you verify, or drop them?
+
+---
+
+## Verification
+- `npm run lint`, `npm run build` (includes `tsc -b`), `npm run build:artifact`; `check-content` passes. Confirm the build fails on purpose when a test entry uses `episodes: [451, 451]`.
+- `npm run dev` at localhost:5173:
+  - Scroll the full strip at desktop width and at a 390px phone width.
+  - Check shot transitions, pausing when no window is visible, and the low-quality tier (CPU throttle in DevTools).
+  - Turn on reduced-motion emulation: hard cuts, no shake.
+  - Keyboard-only pass: TOC drawer, hold-to-open with Space, the sliders, the quiz.
+  - WebGL disabled: the story is still complete with stills.
+- Publish the artifact build and check that the model loads from base64, the fonts render, and ScrollTrigger runs in the iframe.
+- Spoiler review: print `ledger.md` and the "VERIFY" list for your sign-off before M3 content ships.
+
+---
+
+## Execution (decided 2026-12-04)
+- Each milestone runs in its **own T3 thread**, in its own git worktree and branch, with its own pull request. Same pattern as the OtakuVault phase threads.
+- **Stacked branches:** M0 branches from `main`. Each later milestone branches from the previous milestone's branch, and its PR targets that branch. Nothing is merged into `main` without the user's say-so.
+- A milestone is done when lint, `npm run build`, `npm run build:artifact` and the content check pass, the work is committed and pushed, and the PR is opened and linked. The thread then reports back to the coordinating thread ("Plan immersive webtoon-style overhaul"), which starts the next milestone.
+- Open questions not yet answered use their defaults:
+  - Q1, Q2: global Webtoon numbering; content stops at the end of Season 2.
+  - Q3, Q4: no lineage reveals; dialogue is paraphrased only.
+  - Q5: centred strip over a full-bleed stage.
+  - Q6: optional spoiler veil.
+  - Q8: drop the heights and the team name until they are verified.
+- Anything uncertain goes into `src/content/ledger.md` under "VERIFY" and does not ship as fact.
+- The plan is copied into the repo as `docs/overhaul/PLAN.md` in M0. Each milestone appends its status there.
+
+---
+
+## Status
+
+### M0: Canon ledger and content model (branch `overhaul/m0-content-model`)
+- Plan copied here as `docs/overhaul/PLAN.md`.
+- Content moved from `src/data/baam.json` to `src/content/baam.json`; `src/data/` deleted. The app reads it through `src/content/index.ts` (typed by `src/content/types.ts`).
+- Story-bearing entries (lede paragraphs, profile facts, abilities, positions, the position note, shinsu terms) are now objects carrying `episodes: [from, to] | null`, `verified`, and `season`.
+- §0 audit applied: both heights and "Team Sweet & Sour" removed (Q8 default); the Green April ability softened to "An Ignition Weapon he fights with, alongside Thorn." The original wording is under VERIFY. The model credit block is unchanged.
+- Empty but valid `chapters.json`, `characters.json` and `floors.json` stubs, with their shapes in `types.ts`.
+- `src/content/ledger.md` lists every story claim on the page and the VERIFY checklist.
+- `scripts/check-content.mjs` (`npm run check:content`) runs first in `build` and `build:artifact`. It fails on any episode over 450, a missing `episodes` field, `episodes: null` on a verified entry, or missing required fields. It was tested with a temporary `[451, 451]` entry, which made it fail.
+- **Gate:** the user signs off the VERIFY checklist in `src/content/ledger.md` before M3 ships story content.
