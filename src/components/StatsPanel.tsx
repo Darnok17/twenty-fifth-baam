@@ -11,7 +11,7 @@ import { getState, setState, useStore, type Era } from '../lib/store'
 const delay = (i: number) => ({ animationDelay: getState().eraSwitched ? '0s' : `${0.15 + i * 0.08}s` })
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-[13px] font-semibold text-muted">{children}</h2>
+  return <h4 className="text-[13px] font-semibold text-muted">{children}</h4>
 }
 
 function EraSwitch() {
@@ -107,12 +107,12 @@ export default function StatsPanel() {
         >
           {data.glyph}
         </span>
-        <h1 className="rise display self-end text-[2.15rem] leading-[0.92] uppercase sm:text-[3.1rem] xl:text-[3.6rem]" style={delay(2)}>
+        <h3 className="rise display self-end text-[2.15rem] leading-[0.92] uppercase sm:text-[3.1rem] xl:text-[3.6rem]" style={delay(2)}>
           {/* U+2011 is a non-breaking hyphen, so "Twenty-Fifth" never splits across lines */}
           Twenty{'‑'}Fifth
           <br />
           Baam
-        </h1>
+        </h3>
         <p className="rise col-span-2 self-start text-[15px] text-muted sm:col-span-1" style={delay(3)}>
           <span key={era} className="rise inline-block text-paper">{e.title}</span>
           <span className="mx-2 text-faint">/</span>
