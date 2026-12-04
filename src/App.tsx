@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import StatsPanel from './components/StatsPanel'
-import data from './data/baam.json'
+import { baam as data } from './content'
 import glbUrl from './assets/baam.glb?url'
 import { fetchModel } from './lib/model'
 import { setState, useStore } from './lib/store'

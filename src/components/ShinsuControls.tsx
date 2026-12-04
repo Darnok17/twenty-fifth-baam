@@ -1,4 +1,4 @@
-import data from '../data/baam.json'
+import { baam as data } from '../content'
 import { releaseWave, setState, useStore } from '../lib/store'
 
 /*
