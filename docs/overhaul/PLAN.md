@@ -268,3 +268,17 @@ A `ShotDirector` blends between the current and next shot using section progress
 - `src/content/ledger.md` lists every story claim on the page and the VERIFY checklist.
 - `scripts/check-content.mjs` (`npm run check:content`) runs first in `build` and `build:artifact`. It fails on any episode over 450, a missing `episodes` field, `episodes: null` on a verified entry, or missing required fields. It was tested with a temporary `[451, 451]` entry, which made it fail.
 - **Gate:** the user signs off the VERIFY checklist in `src/content/ledger.md` before M3 ships story content.
+
+### M1: Reader shell (branch `overhaul/m1-reader-shell`, stacked on M0)
+- `src/App.tsx` is now the reader: a fixed full-viewport stage (lazy `Scene`, model preload, WebGL check, error boundaries and `LoadLine` kept), a centered 720px strip (full-bleed on phones), and the HUD. A scrim with a strip-wide hole dims the stage beside the column.
+- Strip primitives in `src/components/strip/`: `Strip`, `Chapter` (episode-style header, "Ch. 01" kicker, no episode numbers), `Panel` (maps each `chapters.json` panel kind), `Gutter`, `Bubble` (SVG body and tail; speech, shout, whisper, thought; speaker sr-only), `Caption`, `Sfx` (Black Han Sans hangul behind Bangers English; scale-pop on enter), `SceneWindow` (transparent cut-out; reports visibility).
+- The built-in cover (a full-height window with the title) and codex (today's `StatsPanel` as the placeholder character file, then a shinsu-lab window holding `ShinsuControls`, then the credits) wrap the chapters from `chapters.json`.
+- `chapters.json` has one demo chapter ("Demo: the panel kit") with generic placeholder text only, `verified: false`, `episodes: null`; M3 replaces it.
+- HUD in `src/components/hud/`: progress line (strip progress plus the current chapter name), and the episode-list drawer (native modal `<dialog>`, Tab trapped, Esc and backdrop close it, picking a chapter focuses its heading). Skip link to the codex.
+- `src/lib/scroll.ts`: ScrollTrigger feeds `chapter`, `chapterProgress`, `stripProgress` and `windowsVisible` into the store. GSAP loads as its own chunk after first render, which keeps main JS at ~249 KB (budget 280 KB). `Scene.tsx` now renders only while a window is visible, which replaces its IntersectionObserver. The camera is unchanged.
+- `src/index.css`: mood tokens for all eight moods on `<html data-mood>` and on each chapter section (`data-era` still drives the character file), plus lettering classes. Fonts: `@fontsource/bangers@5.3.0` and `@fontsource-variable/shantell-sans@5.3.0` pinned exactly. Black Han Sans is a committed 3.5 KB subset (쿠 웅 파 앗 쏴 아) made with `subset-font`, because fontTools wasn't available; the glyph list and command are in the README.
+- Deferred:
+  - The stage ignores pointer input in the reader, so wheel and touch always scroll the page. That means no OrbitControls drag and no click-to-release on the canvas; the Release button still works. M2 re-enables controls inside the lab and showcases.
+  - The `StatsPanel` meta labels are still 13px. M5 restyles the file.
+  - DOM order is skip link, HUD, strip, so the HUD comes before the strip in the Tab order.
+- Checked: lint, check-content, build and build:artifact pass. Playwright (headless Chromium, SwiftShader) at 1440×900 and 390×844 confirmed chapter and mood tracking, the render pause between windows, no horizontal overflow on the phone, the keyboard path (skip link, Episodes, drawer trap, Esc, chapter jump), and that reduced motion leaves the SFX static and visible.

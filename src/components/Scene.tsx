@@ -404,18 +404,13 @@ export default function Scene({ model }: { model: ModelConfig }) {
   )
   const dpr: [number, number] = quality === 'high' ? [1, 2] : [1, 1.25]
 
-  // Stop rendering entirely while the scene is scrolled off screen (saves battery on phones)
-  const wrap = useRef<HTMLDivElement>(null)
-  const [onScreen, setOnScreen] = useState(true)
-  useEffect(() => {
-    if (!wrap.current) return
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.01 })
-    io.observe(wrap.current)
-    return () => io.disconnect()
-  }, [])
+  // The stage is fixed behind the strip and only shows through scene windows, so render only
+  // while at least one window is on screen (src/lib/scroll.ts counts them). Opaque panels
+  // cover everything else; pausing saves battery on phones.
+  const onScreen = useStore((s) => s.windowsVisible > 0)
 
   return (
-    <div ref={wrap} className="h-full w-full">
+    <div className="h-full w-full">
     <Canvas
       frameloop={onScreen ? 'always' : 'never'}
       onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY } }}
