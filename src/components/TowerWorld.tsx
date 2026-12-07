@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import { MeshReflectorMaterial } from '@react-three/drei'
 import * as THREE from 'three'
 import { getState } from '../lib/store'
-import { mix, mixColor, useEra } from './era'
+import { fxLive } from '../lib/shots'
+import { useMood } from './mood'
 
 /* A soft radial glow texture (fades on every edge, so planes never show hard borders) */
 function useSoftGlow(inner: string, mid: string) {
@@ -52,20 +53,17 @@ export function TowerBackdrop() {
   const glowMat = useRef<THREE.MeshBasicMaterial>(null)
   const hazeMat = useRef<THREE.MeshBasicMaterial>(null)
 
-  // Day: a pale blue-grey Tower in atmospheric haze, like the bright Part 1 covers.
-  // Night: a dark silhouette with lit windows.
-  useEra((t) => {
-    mixColor(bodyMat.color, '#7891a8', '#0c1628', t)
-    mixColor(ledgeMat.color, '#90a7bb', '#101d33', t)
-    bodyMat.metalness = ledgeMat.metalness = mix(0.1, 0.75, t)
-    mixColor(lineMat.color, '#dce8f2', '#294f7f', t)
-    mixColor(lineBrightMat.color, '#ffffff', '#73bff5', t)
-    lineMat.opacity = lineBrightMat.opacity = mix(0.55, 1, t)
-    if (glowMat.current) {
-      mixColor(glowMat.current.color, '#ffffff', '#ffffff', t)
-      glowMat.current.opacity = mix(0.9, 1, t)
-    }
-    if (hazeMat.current) hazeMat.current.opacity = mix(1.6, 1, t)
+  // The mood paints it: by day a pale blue-grey Tower in atmospheric haze, like the bright
+  // Part 1 covers; at night a dark silhouette with lit windows (see mood.ts).
+  useMood((p) => {
+    bodyMat.color.copy(p.towerBody)
+    ledgeMat.color.copy(p.towerLedge)
+    bodyMat.metalness = ledgeMat.metalness = p.towerMetal
+    lineMat.color.copy(p.towerLine)
+    lineBrightMat.color.copy(p.towerLineBright)
+    lineMat.opacity = lineBrightMat.opacity = p.towerLineOpacity
+    if (glowMat.current) glowMat.current.opacity = p.towerGlow
+    if (hazeMat.current) hazeMat.current.opacity = p.towerHaze
   })
 
   return (
@@ -125,9 +123,12 @@ function TowerWindows({ floors }: { floors: { y: number; r: number; h: number }[
     return out
   }, [floors])
   const mat = useRef<THREE.MeshBasicMaterial>(null)
-  useEra((t) => {
-    if (mat.current) mat.current.opacity = t * t // lights come on only as night falls
-    if (mesh.current) mesh.current.visible = t > 0.02
+  useMood((p) => {
+    if (mat.current) {
+      mat.current.opacity = p.windowsOn * p.windowsOn // lights come on only as night falls
+      mat.current.color.copy(p.windowLight)
+    }
+    if (mesh.current) mesh.current.visible = p.windowsOn > 0.02
   })
   useLayoutEffect(() => {
     matrices.forEach((mx, i) => mesh.current?.setMatrixAt(i, mx))
@@ -144,8 +145,8 @@ function TowerWindows({ floors }: { floors: { y: number; r: number; h: number }[
 /* ---------- Shinsu water: a dark, blurred mirror ---------- */
 export function ShinsuWater({ resolution = 512 }: { resolution?: number }) {
   const mat = useRef<THREE.MeshStandardMaterial>(null)
-  useEra((t) => {
-    if (mat.current) mixColor(mat.current.color, '#88a9c0', '#07131f', t)
+  useMood((p) => {
+    if (mat.current) mat.current.color.copy(p.water)
   })
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.152, 0]}>
@@ -173,12 +174,14 @@ export function ShinsuRipples({ count = 4, period = 4.5 }) {
   const rings = useRef<THREE.Mesh[]>([])
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
+    const level = fxLive.ripples // the shot can turn ripples down
     rings.current.forEach((m, i) => {
       if (!m) return
+      m.visible = level > 0.01
       const p = ((t / period + i / count) % 1 + 1) % 1 // 0 → 1
       const s = 0.4 + p * 5.5
       m.scale.set(s, s, s)
-      ;(m.material as THREE.MeshBasicMaterial).opacity = (1 - p) * (1 - p) * 0.22
+      ;(m.material as THREE.MeshBasicMaterial).opacity = (1 - p) * (1 - p) * 0.22 * level
     })
   })
   return (
@@ -242,7 +245,7 @@ export function RisingShinsu({ count = 110 }) {
         Math.sin(s.a) * s.r - 1,
       )
       // fade in at the bottom, out at the top, by scaling
-      const fade = Math.min(1, y / 0.6) * Math.min(1, (6 - y) / 1.5)
+      const fade = Math.min(1, y / 0.6) * Math.min(1, (6 - y) / 1.5) * fxLive.particles
       dummy.scale.setScalar(s.size * fade)
       dummy.updateMatrix()
       mesh.current!.setMatrixAt(i, dummy.matrix)

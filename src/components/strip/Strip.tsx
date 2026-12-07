@@ -17,9 +17,9 @@ export function StoryChapters() {
         const entry = toc.find((t) => t.id === c.id)!
         let bubbles = 0
         return (
-          <Chapter key={c.id} id={c.id} kicker={entry.kicker} title={c.title} mood={c.mood}>
+          <Chapter key={c.id} id={c.id} kicker={entry.kicker} title={c.title} mood={c.mood} shot={c.shot}>
             {c.panels.map((p, i) => (
-              <Panel key={i} panel={p} side={p.kind === 'bubble' && bubbles++ % 2 === 1 ? 'right' : 'left'} />
+              <Panel key={i} id={`${c.id}:${i}`} panel={p} side={p.kind === 'bubble' && bubbles++ % 2 === 1 ? 'right' : 'left'} />
             ))}
           </Chapter>
         )

@@ -364,6 +364,21 @@ body {
 .scene-window[data-size="full"] { height: calc(100svh - var(--hud-h)); box-shadow: none; }
 .scene-window > * { pointer-events: auto; }
 .scene-window > .sr-only { pointer-events: none; }
+/* Interactive windows (the shinsu lab) take pointer and keyboard input; touch keeps
+ * vertical scrolling, so only sideways swipes turn the view */
+.scene-window[data-interactive] { pointer-events: auto; touch-action: pan-y; cursor: grab; }
+.scene-window[data-interactive]:active { cursor: grabbing; }
+.scene-window[data-interactive]:focus-visible { outline: 3px solid var(--mood-accent); outline-offset: -3px; }
+.scene-window__hint {
+  position: absolute; top: 12px; right: 12px; left: auto;
+  max-width: min(22em, calc(100% - 24px));
+  padding: 6px 10px;
+  font-size: 16px; line-height: 1.45;
+  background: color-mix(in srgb, var(--panel-bg) 82%, transparent);
+  color: var(--panel-fg);
+  border-left: 3px solid var(--mood-accent);
+  pointer-events: none;
+}
 
 /* Cover: the title drops over the night stage */
 .cover { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 28px 28px; }
@@ -439,3 +454,13 @@ body {
   .sfx[data-pop] { opacity: 1; animation: none; transform: rotate(-6deg) skewX(-8deg); }
   html { scroll-behavior: auto; }
 }
+
+/* Shot system debug overlay (dev only, ?debug=shots) */
+.shot-debug {
+  position: fixed; right: 8px; bottom: 8px; z-index: 60;
+  padding: 8px 10px; border-radius: 6px;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: rgb(0 0 0 / 0.78); color: #e8f4ff;
+  pointer-events: none;
+}
+.shot-debug b { color: #7fd3ff; font-weight: 600; }

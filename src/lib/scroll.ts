@@ -1,4 +1,5 @@
 import type { ScrollTrigger as ScrollTriggerType } from 'gsap/ScrollTrigger'
+import { invalidateShots } from './shots'
 import { setState } from './store'
 
 /*
@@ -110,8 +111,11 @@ export function trackStrip(el: HTMLElement) {
       raf = requestAnimationFrame(() => ScrollTrigger.refresh())
     })
     ro.observe(el)
+    // Shot keys sit at measured scroll positions; measure them again whenever triggers do
+    ScrollTrigger.addEventListener('refresh', invalidateShots)
     return () => {
       st.kill()
+      ScrollTrigger.removeEventListener('refresh', invalidateShots)
       ro.disconnect()
       cancelAnimationFrame(raf)
     }

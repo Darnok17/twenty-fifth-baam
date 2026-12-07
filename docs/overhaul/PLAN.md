@@ -282,3 +282,46 @@ A `ShotDirector` blends between the current and next shot using section progress
   - The `StatsPanel` meta labels are still 13px. M5 restyles the file.
   - DOM order is skip link, HUD, strip, so the HUD comes before the strip in the Tab order.
 - Checked: lint, check-content, build and build:artifact pass. Playwright (headless Chromium, SwiftShader) at 1440×900 and 390×844 confirmed chapter and mood tracking, the render pause between windows, no horizontal overflow on the phone, the keyboard path (skip link, Episodes, drawer trap, Esc, chapter jump), and that reduced motion leaves the SFX static and visible.
+
+### M2: Shot system (branch `overhaul/m2-shot-system`, stacked on M1)
+- `Scene.tsx` is split into `src/components/scene/`:
+  - `Scene.tsx` composes the parts and stays lazy-loaded from `App`.
+  - `Character.tsx` holds `CharacterModel`, the outline, `ShinsuOrb`/`Baang` and `BackGlow`. The logic is unchanged and the StrictMode scale reset is kept.
+  - `Lights.tsx`, `Post.tsx` and `ShotDirector.tsx`.
+  - `CameraRig` and the static `OrbitControls` are gone.
+- **Shots.** `src/lib/shots.ts` keeps one shot key per chapter (anchored near its top) and per scene window (anchored at its center). On scroll it writes `shotFrom`, `shotTo` and `shotMix` into the store; the mix uses a smoothstep with a hold around each key. `ShotDirector` reads them with `getState()` every frame and blends:
+  - the camera's position, target and fov
+  - the mood
+  - the shinsu (Baang/Myun/Soo)
+  - the FX levels: ripples and particles; speed lines are carried, unused until M4
+
+  `setPiece` is carried through, unused until M4. Framing backs off on portrait and square screens, like the old `CameraRig` did. The cover keeps a 2.2 s intro ease-in. Damping smooths scroll steps, and the camera snaps after a render pause. Reduced motion: hard cut to the nearer shot, covered by a 0.35 s fade from the sky color.
+- **Shot sources.**
+  - `chapters.json`: a chapter-level `shot`, plus window `shot`s. The demo chapter has a close-up chapter shot and two windows (a side view, and a wide Tower view in `last-test`). Generic alt text only, no story facts.
+  - `App.tsx`: cover and codex shots. The codex shots take `floor-2` / `viole` from the Part 1 / Part 2 switch.
+  - `check-content` now validates shot shape and mood names.
+- **Moods.** `src/components/mood.ts` defines 8 palettes:
+  - fields: sky and fog, ambient, outline, Tower body/ledge/lines/glow/haze, window light, water, back glow, vignette, `night`
+  - `MoodController` blends between any two moods
+  - `useMood` registers listeners
+
+  `era.ts` is now a wrapper (`useEra(t)` with `t = palette.night`, plus `EraController`, `mix` and `mixColor`). `TowerWorld.tsx`, `Character`, `Lights` and `Post` use `useMood`.
+- **Interaction.** `SceneWindow` has an `interactive` flag, used only by the shinsu lab, with the logic in `strip/labInput.ts`:
+  - drag turns the camera within the old OrbitControls limits; it's a custom orbit layered on the shot, so scroll blending never fights it
+  - a click releases a wave
+  - the head follows the pointer only while the pointer is over the lab or focus is inside it
+  - with the window focused: arrow keys turn, +/− zoom, Space or Enter releases
+  - a visible hint is shown
+  - touch keeps `pan-y`, and the wheel always scrolls the page
+
+  Everywhere else the stage takes no input.
+- **Debug.** `?debug=shots` (dev builds only; not in the production bundle) shows the chapter, both shots with their moods, the mix, the visible windows and the FPS.
+- **Kept:** the render pause while no window is visible, the `PerformanceMonitor` tiers, the DPR caps, the model credit, and M1's a11y behaviour. Main JS is 254 KB (budget 280 KB). The Scene chunk is 1.28 MB, about the same as before.
+- **Checked:**
+  - lint, check:content, build and build:artifact pass
+  - Playwright at 1440×900 and 390×844: scroll-driven shots at 8 positions, the reduced-motion cut fade, the Part 1 → Part 2 switch (stage goes day → night), and the lab with mouse drag, click, keys, and the wheel still scrolling
+  - FPS measured only with software GL (no GPU in this environment)
+- **Deferred:**
+  - real GPU FPS numbers (needs a machine with a GPU)
+  - `speedlines` and `setPiece` drive nothing yet (M4)
+  - the lab's touch orbit is horizontal-only by design

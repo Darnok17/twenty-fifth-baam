@@ -9,7 +9,8 @@
       "episodes": null,
       "verified": false,
       "season": 1,
-      "note": "M1 placeholder chapter that shows each strip primitive. Generic text only, no story claims; replaced by real chapters in M3.",
+      "note": "M1 placeholder chapter that shows each strip primitive. Generic text only, no story claims; replaced by real chapters in M3. The shots (M2) only exercise the camera.",
+      "shot": { "camera": { "pos": [1.7, 0.95, 3.6], "target": [0.15, 0.55, 0], "fov": 30 }, "mood": "tests", "shinsu": { "baang": 3, "myun": 0.4, "soo": 0.7 } },
       "panels": [
         { "kind": "narration", "text": "Placeholder caption. Narration boxes like this one carry the voice-over; the real chapters arrive in a later update.", "episodes": null, "verified": false, "season": 1 },
         { "kind": "gutter", "size": "tight" },
@@ -20,7 +21,7 @@
         {
           "kind": "window",
           "alt": "A window onto the 3D stage: the figure on the water, with the Tower in the distance.",
-          "shot": { "camera": { "pos": [0, 0.5, 6.6], "target": [0, 0.2, 0], "fov": 32 }, "mood": "tests" },
+          "shot": { "camera": { "pos": [-3.4, 0.15, 5.6], "target": [0, 0.35, 0], "fov": 34 }, "mood": "tests", "shinsu": { "baang": 1, "myun": 0.6, "soo": 0.5 } },
           "episodes": null, "verified": false, "season": 1
         },
         { "kind": "bubble", "speaker": "placeholder-speaker", "style": "shout", "text": "A shouted placeholder line!", "episodes": null, "verified": false, "season": 1 },
@@ -28,6 +29,12 @@
         { "kind": "bubble", "speaker": "second-placeholder-speaker", "style": "thought", "text": "A placeholder thought, trailing off in little circles…", "episodes": null, "verified": false, "season": 1 },
         { "kind": "gutter", "size": "long", "tone": "black" },
         { "kind": "sfx", "ko": "쏴아", "en": "SHAAA" },
+        {
+          "kind": "window",
+          "alt": "A wide window onto the 3D stage: the small figure far below, the Tower rising out of the sea at dusk.",
+          "shot": { "camera": { "pos": [0.8, -0.7, 15], "target": [0, 9, -50], "fov": 42 }, "mood": "last-test", "fx": { "ripples": true, "particles": false } },
+          "episodes": null, "verified": false, "season": 1
+        },
         { "kind": "narration", "text": "End of the demo chapter. The codex follows.", "episodes": null, "verified": false, "season": 1 }
       ]
     }
