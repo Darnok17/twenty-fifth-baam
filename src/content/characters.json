@@ -18,7 +18,8 @@
       "episodes": [1, 1],
       "verified": true,
       "season": 1,
-      "note": "Speaker for strip bubbles. Nothing about her beyond episode 1 and the end of Season 1 is used."
+      "note": "Speaker for strip bubbles. Nothing about her beyond episode 1 and the end of Season 1 is used.",
+      "tie": "The reason he climbs"
     },
     {
       "id": "khun",
@@ -28,7 +29,9 @@
       "episodes": null,
       "verified": false,
       "season": 1,
-      "note": "Speaker for strip bubbles. Family background deliberately left out."
+      "note": "Speaker for strip bubbles. Family background deliberately left out.",
+      "tie": "Teammate",
+      "links": ["rak"]
     },
     {
       "id": "rak",
@@ -38,7 +41,48 @@
       "episodes": null,
       "verified": false,
       "season": 1,
-      "note": "Speaker for strip bubbles."
+      "note": "Speaker for strip bubbles.",
+      "tie": "Teammate"
+    },
+    {
+      "id": "endorsi",
+      "name": "Endorsi",
+      "tie": "Fellow Regular",
+      "line": "A proud, competitive Regular from the Second Floor who takes a liking to Baam.",
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "Codex relationships only. Title and family background deliberately left out."
+    },
+    {
+      "id": "anaak",
+      "name": "Anaak",
+      "tie": "Fellow Regular",
+      "line": "A fierce fighter on the Second Floor who starts out at odds with Baam and comes round to him.",
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "Codex relationships only. Her weapon and family background deliberately left out."
+    },
+    {
+      "id": "yuri",
+      "name": "Yuri",
+      "tie": "Early ally",
+      "line": "A powerful Ranker he meets before the Second Floor, who takes his side and lends him a weapon.",
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "Codex relationships only. Title, family and the weapon's name deliberately left out."
+    },
+    {
+      "id": "hwa-ryun",
+      "name": "Hwa Ryun",
+      "tie": "Guide",
+      "line": "A Guide, someone who can read the way ahead, who travels with him in Part 2.",
+      "episodes": null,
+      "verified": false,
+      "season": 2,
+      "note": "Codex relationships only. Her Season 1 role is deliberately left out."
     }
   ]
 }

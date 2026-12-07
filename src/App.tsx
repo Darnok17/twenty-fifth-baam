@@ -1,5 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo } from 'react'
-import StatsPanel from './components/StatsPanel'
+import { lazy, Suspense, useEffect } from 'react'
 import { baam as data } from './content'
 import glbUrl from './assets/baam.glb?url'
 import { fetchModel } from './lib/model'
@@ -8,14 +7,13 @@ import { moodFor, toc } from './lib/toc'
 import { goToChapter } from './lib/scroll'
 import { webglAvailable } from './lib/webgl'
 import { SceneErrorBoundary, StaticScene } from './components/SceneFallback'
-import ShinsuControls from './components/ShinsuControls'
 import Strip, { StoryChapters } from './components/strip/Strip'
 import Chapter from './components/strip/Chapter'
 import SceneWindow from './components/strip/SceneWindow'
-import Gutter from './components/strip/Gutter'
+import Codex from './components/codex/Codex'
 import Hud from './components/hud/Hud'
 import ShotDebug from './components/hud/ShotDebug'
-import type { Mood, Shot } from './content/types'
+import type { Shot } from './content/types'
 
 // The 3D scene (three.js etc.) is the heaviest code on the page, so it loads as a separate
 // chunk. The text renders immediately while it downloads.
@@ -73,21 +71,15 @@ function Stage() {
 }
 
 /*
- * Shots for the built-in chapters (story chapters declare theirs in chapters.json).
- * Cover: low and wide, looking up past him at the Tower. Codex: the Tower over his shoulder
- * while the character file scrolls by, then the classic front framing for the shinsu lab.
- * The codex shots take the mood of the character file's Part 1 / Part 2 switch.
+ * Shot for the built-in cover (story chapters declare theirs in chapters.json).
+ * Cover: low and wide, looking up past him at the Tower. The codex pages declare theirs in
+ * src/components/codex/shots.ts.
  */
 const COVER_SHOT: Shot = {
   camera: { pos: [1.5, -0.45, 8.2], target: [0, 1.5, -6], fov: 36 },
   mood: 'viole',
   shinsu: { baang: 1, myun: 0.45, soo: 0.6 },
 }
-const codexShots = (mood: Mood): { file: Shot; lab: Shot } => ({
-  file: { camera: { pos: [-2.4, 1.6, 9.5], target: [0, 3, -24], fov: 34 }, mood, fx: { ripples: true, particles: true } },
-  lab: { camera: { pos: [0.3, 0.6, 7.4], target: [0, 0.45, 0], fov: 32 }, mood },
-})
-
 /* Debug overlay for the shot system: dev builds only, opt in with ?debug=shots */
 const showShotDebug =
   import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === 'shots'
@@ -145,56 +137,6 @@ function Cover() {
   )
 }
 
-function Codex() {
-  const { credit } = data
-  const era = useStore((s) => s.era)
-  const mood = moodFor('codex', era)
-  const shots = useMemo(() => codexShots(mood), [mood])
-  return (
-    <Chapter id="codex" kicker="Bonus" title="Codex: character file" mood={mood} shot={shots.file}>
-      <div className="cell cell--codex">
-        <StatsPanel />
-      </div>
-      <Gutter size="normal" />
-      <SceneWindow
-        alt="Shinsu lab: the 3D figure with the orb of shinsu in his hand, which the controls below reshape."
-        className="lab"
-        shot={shots.lab}
-        shotId="codex:lab"
-        interactive={has3D}
-        hint="Drag to turn, click to release. Focus the panel for keys: arrows turn, + / − zoom, Space releases."
-      >
-        {has3D ? (
-          <div className="lab__controls">
-            <ShinsuControls />
-          </div>
-        ) : (
-          <p className="lab__note">The shinsu lab needs WebGL, which this browser doesn't have.</p>
-        )}
-      </SceneWindow>
-      <footer className="cell credits">
-        <p>
-          3D model:{' '}
-          <a href={credit.source} target="_blank" rel="noreferrer">
-            {credit.title}
-          </a>{' '}
-          by{' '}
-          <a href={credit.authorUrl} target="_blank" rel="noreferrer">
-            {credit.author}
-          </a>
-          , licensed{' '}
-          <a href={credit.licenseUrl} target="_blank" rel="noreferrer">
-            {credit.license}
-          </a>
-          , compressed for the web.
-        </p>
-        <p className="mt-1">A non-commercial fan page. Tower of God belongs to SIU and Webtoon.</p>
-        <p className="mt-1">Lettering fonts: Shantell Sans, Bangers and Black Han Sans, all under the SIL Open Font License.</p>
-      </footer>
-    </Chapter>
-  )
-}
-
 export default function App() {
   const era = useStore((s) => s.era)
   const chapter = useStore((s) => s.chapter)
@@ -221,7 +163,7 @@ export default function App() {
       <Strip>
         <Cover />
         <StoryChapters />
-        <Codex />
+        <Codex has3D={has3D} />
       </Strip>
     </div>
   )

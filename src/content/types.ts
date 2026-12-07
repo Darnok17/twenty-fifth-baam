@@ -221,7 +221,7 @@ export interface ChaptersFile {
 }
 
 // ---------------------------------------------------------------------------
-// Codex (src/content/characters.json, src/content/floors.json), filled in from M5
+// Codex (src/content/characters.json, floors.json, quiz.json), filled in from M5
 // ---------------------------------------------------------------------------
 
 export interface Character extends Sourced {
@@ -230,6 +230,13 @@ export interface Character extends Sourced {
   /** One paraphrased line about their tie to Baam, limited to facts established in range. */
   line: string
   position?: string
+  /**
+   * Short label for the tie, shown on the relationship map ("Teammate", "Guide"). Characters
+   * without one (Baam himself) sit at the centre and aren't listed as a tie.
+   */
+  tie?: string
+  /** Other character ids this one is drawn connected to on the map (besides Baam). */
+  links?: string[]
 }
 
 export interface CharactersFile {
@@ -237,14 +244,44 @@ export interface CharactersFile {
   characters: Character[]
 }
 
+/** Number of floors on the procedural Tower (src/components/tower.ts); `ring` indexes into it. */
+export const TOWER_RINGS = 34
+
 export interface Floor extends Sourced {
-  /** Floor number in the Tower (verified before it ships). */
-  floor: number
+  id: string
+  /**
+   * Story floor number, only where it is certain within range (the Second Floor). Everything
+   * else is `null` and stays generic on the map ("Higher floors").
+   */
+  floor: number | null
   name: string
   line: string
+  /** Which floor of the procedural Tower the map's ring and camera use, 0 (bottom) to TOWER_RINGS - 1. */
+  ring: number
 }
 
 export interface FloorsFile {
   version: 1
   floors: Floor[]
+}
+
+/**
+ * The codex Position Test: an original quiz made for this page (not a test from the series),
+ * so it isn't story-bearing. Every option points at a position name from baam.json.
+ */
+export interface QuizOption {
+  text: string
+  position: string
+}
+
+export interface QuizQuestion {
+  id: string
+  text: string
+  options: QuizOption[]
+}
+
+export interface QuizFile {
+  version: 1
+  intro: string
+  questions: QuizQuestion[]
 }

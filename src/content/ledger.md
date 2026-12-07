@@ -20,7 +20,7 @@ All paths are in `src/content/baam.json` unless noted.
 
 | Claim | Used in | Season / arc | Episodes | Status |
 |---|---|---|---|---|
-| "Covers Seasons 1 and 2" | `scope` → masthead (`StatsPanel.tsx`) | S1–S2 | ends at the Season 2 finale (believed ~#417, unverified) | VERIFY (Q1: Season 2 must end ≤ 450) |
+| "Covers Seasons 1 and 2" | `scope` → masthead (`codex/CharacterFile.tsx`) | S1–S2 | ends at the Season 2 finale (believed ~#417, unverified) | VERIFY (Q1: Season 2 must end ≤ 450) |
 | "Content stays within Seasons 1–2" | README credits | S1–S2 | as above | VERIFY (same as above) |
 | Page description and og copy: "the Irregular who opened the door of the Tower himself" | `index.html` meta | S1, opening | [1, 1] | OK |
 
@@ -113,10 +113,44 @@ Bubbles name their speaker for screen readers only. M5 builds the relationship m
 | Khun: a sharp strategist Baam teams up with on the Second Floor; Light Bearer | `characters[khun]` | S1 | unverified | OK (family background deliberately left out) |
 | Rak: a towering spear fighter Baam teams up with on the Second Floor; Spear Bearer | `characters[rak]` | S1 | unverified | OK |
 
+### Codex (`src/components/codex/`, added in M5)
+
+The codex reuses the profile, positions, shinsu terms and Part 2 abilities above as they are (no change in wording). New claims are listed here; every new entry is `episodes: null, verified: false` except where it only restates an episode 1 beat.
+
+**Relationships** (`characters.json`, the `tie` label plus the one line shown on the map)
+
+| Claim | Used in | Season / arc | Episodes | Status |
+|---|---|---|---|---|
+| Rachel is "the reason he climbs" | `characters[rachel].tie` | S1, opening | [1, 1] | OK (same beat as the prologue) |
+| Khun and Rak are Baam's teammates; Khun and Rak are drawn linked to each other | `characters[khun/rak].tie`, `characters[khun].links` | S1, Second Floor | unverified | OK (same as the Team row above) |
+| Endorsi: a proud, competitive Regular from the Second Floor who takes a liking to Baam | `characters[endorsi]` | S1 | unverified | VERIFY (new) |
+| Anaak: a fierce fighter on the Second Floor who starts out at odds with Baam and comes round to him | `characters[anaak]` | S1 | unverified | VERIFY (new) |
+| Yuri: a powerful Ranker he meets before the Second Floor, who takes his side and lends him a weapon | `characters[yuri]` | S1, opening arc | unverified | VERIFY (new) |
+| Hwa Ryun: a Guide (someone who can read the way ahead) who travels with him in Part 2 | `characters[hwa-ryun]` | S2 | unverified | VERIFY (new) |
+
+Deliberately left out of every relationship line: family names and titles (the princesses' title, Khun's family), Anaak's weapon, the name of the weapon Yuri lends him, Hwa Ryun's Season 1 role, and anyone else (Wangnan, Shibisu, Hatz, Lero-Ro and others) until their lines can be checked.
+
+**The Tower map** (`floors.json`)
+
+| Claim | Used in | Season / arc | Episodes | Status |
+|---|---|---|---|---|
+| The way in: the bottom of the Tower, where Baam opened the door himself (no floor number) | `floors[entrance]` | S1, opening | [1, 1] | OK |
+| The Second Floor: where he teams up with Khun and Rak, takes the Position Test and comes to the last test that ends Part 1 | `floors[second-floor]` | S1 | unverified | OK (restates the Part 1 rows; the only numbered stop) |
+| Higher floors: Part 2 picks him up years later, much further up (no floor numbers) | `floors[higher]` | S2 | unverified | VERIFY (which numbered floors Season 2 visits) |
+| The top: where every climb points; nobody on the map gets there | `floors[top]` | S1, premise | unverified | OK (premise only) |
+
+The `ring` on each stop is a floor of the procedural Tower picked for the camera, not a story floor number.
+
+**Shinsu lab and Position Test**
+- The lab's explainers show the `shinsu` terms above; its "Try it" lines describe the sliders, not the series.
+- The Thorn and Green April showcases use the Part 2 ability lines above, unchanged. The 3D pieces are abstract stand-ins, and the page says so.
+- The Position Test is a quiz written for this page (`quiz.json`), says so on the page, and makes no story claim. Its result names the five positions and marks Baam's, Khun's and Rak's (the Position Test rows above), and repeats "every Regular is given a position at the Position Test on the Second Floor" (same as `positionNote`).
+
 ### Not story claims
 - `stats`: fan ratings out of 100, labelled "not canon" on the page. They carry no episode reference.
 - `credit`: the CC BY 4.0 model credit, kept exactly as it was.
-- `floors.json`: still empty; M5 fills it, and each entry carries its own range.
+- `quiz.json`: the codex Position Test's questions and answers, written for this page. Each answer points at a position name; no story content.
+- `ring` in `floors.json` and the node layout of the relationship map: presentation only.
 
 ## Removed in M0 (Q8 default: drop until verified)
 
@@ -144,4 +178,6 @@ Baam's parentage and family names, other lineage reveals, anything from Season 3
 - [ ] **FUG wording (M3).** Is "a secret organization at odds with the Tower's rulers" accurate for what Season 2 establishes early, without leaning on later reveals?
 - [ ] **Rak's "turtles" and Khun's first impression (M3).** Both are paraphrased character beats from the early Second Floor; confirm neither is attached to a later episode than Season 1.
 - [ ] **Part 2 order (M3).** The strip shows the new name, FUG, the distance from friends, Thorn, Green April and several Baangs in that order. Confirm each is established in Season 2 (they were already in M0's Part 2 rows) and that none of them needs a later arc to be true.
+- [ ] **Relationship lines (M5).** Confirm each new line in `characters.json` is accurate, in range and spoiler-free: Endorsi (takes a liking to Baam on the Second Floor), Anaak (starts out at odds with him, comes round), Yuri (meets him before the Second Floor, takes his side, lends him a weapon), Hwa Ryun (a Guide who travels with him in Part 2). Drop any that lean on later reveals.
+- [ ] **Season 2 floors (M5).** Which numbered floors does Season 2 take place on? The Tower map shows only "Higher floors" without a number until this is checked.
 - [ ] **Episode ranges for every row marked "unverified" above.** These include the Position Test, the start of the Second Floor, Jyu Viole Grace's first appearance, the FUG Slayer Candidate status, Thorn, Green April and mimicry. Fill in `episodes` and set `verified: true` in `baam.json` as each is checked. `npm run check:content` lists what's left.

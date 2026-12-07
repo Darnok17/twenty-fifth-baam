@@ -10,8 +10,8 @@ import type { SetPieceProps } from './common'
  * after them, are mounted (see nearbySetPieces), and each loads as its own small chunk the
  * first time it's needed. Leaving the area unmounts it, which frees its GPU resources.
  *
- * `train` and `floor-rings` are built but no chapter names them yet (FloorRings is for the
- * codex Tower map). In dev, `?setpiece=train,floor-rings` shows them anyway.
+ * `floor-rings` is named by the codex Tower map's shots. `train` is built but no chapter names
+ * it yet. In dev, `?setpiece=train,floor-rings` shows them anyway.
  */
 const PIECES: Record<SetPiece, LazyExoticComponent<ComponentType<SetPieceProps>>> = {
   door: lazy(() => import('./Door')),

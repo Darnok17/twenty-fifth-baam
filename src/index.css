@@ -443,7 +443,7 @@ body {
 }
 .drawer__item:hover { color: var(--mood-accent); }
 .drawer__item[aria-current] { color: var(--mood-accent); font-weight: 600; }
-.drawer__kicker { flex: none; width: 4.5em; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.drawer__kicker { flex: none; width: 5.4em; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes drawer-in { from { transform: translateX(100%); } }
   .drawer[open] { animation: drawer-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -483,7 +483,7 @@ body {
 }
 .cover-toc__item:hover { color: var(--mood-accent); }
 .cover-toc__item:focus-visible { outline: 2px solid var(--mood-accent); outline-offset: 2px; }
-.cover-toc__kicker { flex: none; width: 4.5em; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.cover-toc__kicker { flex: none; width: 5.4em; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
 .cover-toc__note { margin-top: 18px; font-size: 16px; line-height: 1.5; color: color-mix(in srgb, var(--panel-fg) 75%, transparent); }
 
 /* Episode list groups (Prologue, Part 1, ...) */
@@ -675,3 +675,273 @@ body {
   transform: translateY(calc(var(--tear) * 40%)) rotate(calc(var(--tear) * 9deg));
   opacity: calc(1 - var(--tear) * 1.4);
 }
+
+/* The hold button keeps one width: both labels stack in one cell, only the current one shows */
+.hold-door__label { display: grid; }
+.hold-door__label > span { grid-area: 1 / 1; visibility: hidden; }
+.hold-door__label > span[data-shown] { visibility: visible; }
+
+/* ==========================================================================
+ * Codex (M5): five bonus pages after the story. Reading text 16px or more; only small
+ * uppercase labels and badges are 14px, always in a color with at least 4.5:1 contrast.
+ * ========================================================================== */
+.codex-intro { max-width: 34em; font-size: 17px; line-height: 1.6; }
+.codex-loading { display: flex; align-items: center; justify-content: center; font-size: 16px; color: color-mix(in srgb, var(--panel-fg) 72%, transparent); }
+
+/* Small pill for seasons and episode ranges; dashed while the range is unverified */
+.badge {
+  display: inline-block;
+  font-size: 14px; font-weight: 600; line-height: 1.4;
+  padding: 2px 10px; border-radius: 999px;
+  border: 1.5px solid currentColor;
+  white-space: nowrap;
+}
+.badge[data-unverified] { border-style: dashed; }
+
+/* --- Character file: a dossier on the era paper --- */
+.cell--codex { padding-top: 56px; }
+.dossier {
+  position: relative;
+  border: 2px solid var(--fg);
+  box-shadow: 6px 6px 0 var(--accent);
+  padding: 60px 24px 32px;
+}
+@media (min-width: 640px) { .dossier { padding: 64px 36px 40px; } }
+.dossier__tab {
+  position: absolute; left: 18px; top: -2px; transform: translateY(-100%);
+  padding: 6px 14px 4px;
+  background: var(--fg); color: var(--bg);
+  border-radius: 6px 6px 0 0;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.dossier__stamp {
+  position: absolute; top: 12px; right: 14px;
+  transform: rotate(-7deg);
+  padding: 1px 10px;
+  border: 3px solid var(--accent); border-radius: 4px;
+  color: var(--accent);
+  font-family: var(--font-display); font-variation-settings: "wdth" 62; font-weight: 800;
+  font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase;
+  pointer-events: none;
+}
+.dossier__mast {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-rule);
+  font-size: 16px; color: var(--color-muted);
+}
+.dossier__switch { display: flex; gap: 4px; padding: 2px; border: 1px solid var(--color-rule); border-radius: 999px; }
+.dossier__switch button { padding: 4px 14px; border-radius: 999px; font-size: 16px; color: var(--color-muted); }
+.dossier__switch button:hover { color: var(--fg); }
+.dossier__switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.dossier__switch button:focus-visible,
+.dossier__tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dossier__label {
+  font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--fg);
+}
+.dossier__label::after { content: ""; display: block; width: 28px; height: 3px; margin-top: 6px; background: var(--accent); }
+.dossier__key { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+.dossier__text { font-size: 17px; line-height: 1.6; }
+.dossier__note { font-size: 16px; line-height: 1.5; color: var(--color-muted); }
+.dossier__tabs { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.dossier__tabs button {
+  display: flex; align-items: center; gap: 8px;
+  padding-bottom: 4px; border-bottom: 2px solid transparent;
+  font-size: 16px; color: var(--color-muted);
+}
+.dossier__tabs button:hover { color: var(--fg); }
+.dossier__tabs button[aria-selected="true"] { color: var(--fg); border-color: var(--fg); font-weight: 600; }
+.dossier__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.dossier__bar-track { height: 2px; width: 100%; background: var(--color-rule); }
+.dossier__bar { height: 2px; transform-origin: left; }
+
+/* --- Relationships: a night-sky panel whatever the era, so the stars read --- */
+.ties__map {
+  position: relative;
+  margin-top: 24px;
+  aspect-ratio: 4 / 3;
+  color: #eef3ff;
+  border: 3px solid var(--panel-fg);
+  overflow: hidden;
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 82% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 67% 78%, #cfe6ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 86%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 58%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 52%, #cfe6ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 8%, #fff 50%, transparent 51%),
+    radial-gradient(ellipse at 50% 50%, #16233a 0%, #0a0f1a 70%);
+}
+@media (max-width: 560px) { .ties__map { aspect-ratio: 4 / 5; } }
+.ties__lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ties__lines line { stroke: rgb(170 200 255 / 0.38); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transition: stroke 0.25s; }
+.ties__lines line[data-side] { stroke-dasharray: 4 5; }
+.ties__lines line[data-lit] { stroke: #7fd3ff; stroke-width: 2.5px; }
+.ties__nodes { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.ties__nodes > li { position: absolute; transform: translate(-50%, -50%); }
+.ties__node {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 6px 8px; border-radius: 8px;
+  color: inherit; font-size: 16px; font-weight: 600; white-space: nowrap;
+  cursor: pointer;
+}
+.ties__star { width: 14px; height: 14px; border-radius: 50%; background: #cfe6ff; box-shadow: 0 0 10px 3px rgb(127 211 255 / 0.5); transition: transform 0.2s, background-color 0.2s; }
+.ties__nodes > li[data-center] .ties__star { width: 22px; height: 22px; background: #ff7a5c; box-shadow: 0 0 14px 5px rgb(255 122 92 / 0.55); }
+.ties__name { padding: 1px 7px; border-radius: 4px; background: rgb(10 15 26 / 0.78); }
+.ties__node[aria-pressed="true"] .ties__star { transform: scale(1.3); background: #fff; }
+.ties__node[aria-pressed="true"] .ties__name { background: #eef3ff; color: #0a0f1a; }
+.ties__node:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.ties__node, .ties__node * { transition-duration: 0.15s; }
+@media (prefers-reduced-motion: reduce) { .ties__node, .ties__node *, .ties__lines line { transition: none; } }
+.ties__card {
+  padding: 18px 20px 20px;
+  border: 3px solid var(--panel-fg); border-top: 0;
+  background: var(--caption-bg); color: var(--caption-fg);
+  min-height: 11.5rem;
+}
+.ties__card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.ties__card-name { font-size: 2rem; line-height: 1; text-transform: uppercase; }
+.ties__tie { font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mood-accent); }
+.ties__line { margin-top: 10px; font-size: 17px; line-height: 1.55; max-width: 34em; }
+.ties__badges { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.ties__list { margin-top: 20px; font-size: 16px; }
+.ties__list summary { cursor: pointer; font-weight: 600; padding: 6px 0; width: fit-content; }
+.ties__list summary:focus-visible { outline: 2px solid var(--mood-accent); outline-offset: 3px; }
+.ties__list dl > div { padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--panel-fg) 15%, transparent); }
+.ties__list dt { font-size: 17px; font-weight: 600; }
+.ties__list dd { margin-top: 2px; font-size: 16px; line-height: 1.5; }
+.ties__list-badge { color: color-mix(in srgb, var(--panel-fg) 75%, transparent); }
+
+/* --- Shinsu lab: a sticky window; the explainers take turns inside it --- */
+.lab-stage { position: relative; }
+.scene-window.lab--sticky {
+  position: sticky; top: var(--hud-h);
+  height: min(calc(100svh - var(--hud-h)), 780px);
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  padding: 16px;
+}
+.lab--sticky .scene-window__hint { position: static; align-self: flex-end; max-width: min(24em, 100%); }
+.lab--sticky .lab__controls { margin-top: auto; }
+.lab-stage__run { position: relative; height: 120vh; pointer-events: none; }
+/* The lab's closing shot key: reached as the window starts to unpin */
+.lab-stage__end { position: absolute; left: 0; right: 0; bottom: 50vh; height: 1px; }
+.lab-notes { display: grid; align-self: flex-start; margin: 0; padding: 0; list-style: none; max-width: 26em; }
+.lab-note {
+  grid-area: 1 / 1;
+  padding: 12px 16px 14px;
+  background: color-mix(in srgb, var(--panel-bg) 90%, transparent);
+  color: var(--panel-fg);
+  border-left: 4px solid var(--mood-accent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.lab-note[data-active] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .lab-note { transition: none; } }
+.lab-note__head { display: flex; align-items: baseline; gap: 10px; }
+.lab-note__ko { font-size: 1.7rem; line-height: 1; color: var(--mood-accent); }
+.lab-note__name { font-size: 1.7rem; line-height: 1; text-transform: uppercase; }
+.lab-note__desc { margin-top: 6px; font-size: 17px; line-height: 1.5; }
+.lab-note__try { margin-top: 4px; font-size: 16px; line-height: 1.45; color: color-mix(in srgb, var(--panel-fg) 80%, transparent); }
+.shinsu-control { margin: 0 -6px; padding: 1px 6px; border-radius: 4px; transition: background-color 0.3s; }
+.shinsu-control[data-highlight] { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+@media (max-width: 480px) {
+  .scene-window.lab--sticky { padding: 12px; gap: 10px; }
+  .lab-note__desc { font-size: 16px; }
+}
+
+.showcase__kicker { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mood-accent); }
+.showcase__title { margin-top: 4px; font-size: 2.2rem; line-height: 1; text-transform: uppercase; }
+.showcase__text { margin-top: 8px; font-size: 17px; line-height: 1.55; max-width: 34em; }
+.showcase__note { font-size: 16px; line-height: 1.5; color: color-mix(in srgb, var(--panel-fg) 75%, transparent); }
+
+/* --- Position Test --- */
+.quiz__form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.quiz__form { margin-top: 24px; }
+.quiz__count { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mood-accent); }
+.quiz__text { margin: 6px 0 18px; font-size: 1.45rem; font-weight: 700; line-height: 1.3; text-wrap: balance; scroll-margin-top: calc(var(--hud-h) + 24px); }
+.quiz__text:focus, .quiz__result-name:focus { outline: none; }
+.quiz__text:focus-visible, .quiz__result-name:focus-visible { outline: 2px solid var(--mood-accent); outline-offset: 4px; }
+.quiz__options { display: flex; flex-direction: column; gap: 10px; }
+.quiz__option {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px;
+  border: 2px solid color-mix(in srgb, var(--panel-fg) 28%, transparent);
+  border-radius: 8px;
+  font-size: 17px; line-height: 1.45;
+  cursor: pointer;
+}
+.quiz__option:hover { border-color: var(--panel-fg); }
+.quiz__option:has(input:checked) { border-color: var(--mood-accent); background: color-mix(in srgb, var(--mood-accent) 12%, var(--panel-bg)); }
+.quiz__option:has(input:focus-visible) { outline: 3px solid var(--mood-accent); outline-offset: 2px; }
+.quiz__option input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--mood-accent); }
+.quiz__option input:focus-visible { outline: none; }
+.quiz__nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+.quiz__btn {
+  font-size: 16px; font-weight: 600;
+  padding: 10px 20px; border-radius: 999px;
+  background: var(--panel-fg); color: var(--panel-bg);
+  border: 2px solid var(--panel-fg);
+  cursor: pointer;
+}
+.quiz__btn--quiet { background: transparent; color: var(--panel-fg); }
+.quiz__btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.quiz__btn:focus-visible { outline: 3px solid var(--mood-accent); outline-offset: 3px; }
+.quiz__dots { display: flex; justify-content: center; gap: 8px; margin-top: 20px; list-style: none; padding: 0; }
+.quiz__dots li { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--panel-fg); }
+.quiz__dots li[data-state="done"] { background: var(--panel-fg); }
+.quiz__dots li[data-state="current"] { background: var(--mood-accent); border-color: var(--mood-accent); }
+.quiz__result { margin-top: 24px; }
+.quiz__result-name { margin-top: 4px; font-size: clamp(2.4rem, 9vw, 3.4rem); line-height: 0.95; text-transform: uppercase; scroll-margin-top: calc(var(--hud-h) + 24px); }
+.quiz__result-desc { margin-top: 12px; font-size: 17px; line-height: 1.55; max-width: 34em; }
+.quiz__result-who { margin-top: 8px; font-size: 17px; }
+.quiz__all { margin: 20px 0 0; padding: 0; list-style: none; }
+.quiz__all li {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 4px;
+  border-top: 1px solid color-mix(in srgb, var(--panel-fg) 15%, transparent);
+  font-size: 17px;
+}
+.quiz__all li[data-yours] { font-weight: 700; color: var(--mood-accent); }
+.quiz__all-name { flex: 1; }
+.quiz__all-n { font-size: 16px; font-weight: 400; color: color-mix(in srgb, var(--panel-fg) 75%, transparent); min-width: 4.5em; text-align: right; }
+.quiz__fine { margin: 16px 0 20px; font-size: 16px; line-height: 1.5; color: color-mix(in srgb, var(--panel-fg) 75%, transparent); }
+
+/* --- The Tower: stops over a tall window; the camera climbs as they scroll by --- */
+.scene-window.tower-map { height: auto; }
+.tower-map__stops { position: relative; margin: 0; padding: 20vh 0 30vh; list-style: none; }
+/* The shaft the stops hang on */
+.tower-map__stops::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+  border-left: 2px dashed color-mix(in srgb, var(--panel-fg) 70%, transparent);
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.6));
+}
+.tower-stop { position: relative; min-height: 85vh; display: flex; align-items: center; padding: 0 20px; }
+.tower-stop[data-side="right"] { justify-content: flex-end; }
+.tower-stop__node {
+  position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 3px solid var(--panel-fg); background: var(--mood-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--panel-bg) 70%, transparent);
+}
+.tower-stop__card {
+  width: min(22em, calc(50% - 36px));
+  padding: 16px 18px 18px;
+  background: var(--panel-bg); color: var(--panel-fg);
+  border: 3px solid var(--panel-fg);
+  box-shadow: 5px 5px 0 var(--mood-accent);
+}
+.tower-stop__floor { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mood-accent); }
+.tower-stop__name { margin-top: 4px; font-size: 1.9rem; line-height: 1; text-transform: uppercase; }
+.tower-stop__line { margin-top: 8px; font-size: 17px; line-height: 1.5; }
+.tower-stop__badges { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 560px) {
+  .tower-map__stops::before { left: 24px; }
+  .tower-stop, .tower-stop[data-side="right"] { justify-content: flex-start; padding: 0 12px 0 48px; }
+  .tower-stop__node { left: 24px; }
+  .tower-stop__card { width: 100%; }
+}
+
+/* 방 / 면 / 수 (the shinsu measures): the Noto Serif KR subset maps these three to empty glyphs,
+ * so they use the system's Korean sans instead until the subset is regenerated (see README) */
+.ko-sys { font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif; font-weight: 800; }

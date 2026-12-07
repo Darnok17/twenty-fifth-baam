@@ -112,7 +112,12 @@ export default function HoldDoor({ label }: { label: string }) {
         <span className="hold-door__frame" aria-hidden="true">
           <span className="hold-door__light" />
         </span>
-        <span className="hold-door__label">{open ? 'The door is open' : label}</span>
+        {/* Both labels share one grid cell, so the button keeps the width of the longer one when
+            the label switches; the hidden one is visibility: hidden, so it isn't read either */}
+        <span className="hold-door__label">
+          <span data-shown={!open || undefined}>{label}</span>
+          <span data-shown={open || undefined}>The door is open</span>
+        </span>
         <span className="hold-door__meter" aria-hidden="true">
           <span className="hold-door__fill" />
         </span>

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "intro": "Five quick questions, no wrong answers. This is a game made for this page, not a test from the series.",
+  "questions": [
+    {
+      "id": "door",
+      "text": "Your team is stuck in front of a locked door. What do you do?",
+      "options": [
+        { "text": "Hit it until it gives.", "position": "Fisherman" },
+        { "text": "Find a weak spot and strike it from a distance.", "position": "Spear Bearer" },
+        { "text": "Study the lock, then tell everyone where to stand.", "position": "Light Bearer" },
+        { "text": "Slip away to check for another way round.", "position": "Scout" },
+        { "text": "Feel out how it's built and shape something to open it.", "position": "Wave Controller" }
+      ]
+    },
+    {
+      "id": "project",
+      "text": "Group project, due tomorrow. Which part is yours?",
+      "options": [
+        { "text": "The hard bit nobody else wants to touch.", "position": "Fisherman" },
+        { "text": "One clean, decisive piece that lands the grade.", "position": "Spear Bearer" },
+        { "text": "The plan, the schedule and the group chat.", "position": "Light Bearer" },
+        { "text": "The research, before anyone starts.", "position": "Scout" },
+        { "text": "Whatever's missing, so the pieces fit together.", "position": "Wave Controller" }
+      ]
+    },
+    {
+      "id": "tool",
+      "text": "Pick one thing to carry up the Tower.",
+      "options": [
+        { "text": "A pair of heavy gauntlets.", "position": "Fisherman" },
+        { "text": "A long, well-balanced spear.", "position": "Spear Bearer" },
+        { "text": "A lamp and a blank map.", "position": "Light Bearer" },
+        { "text": "Quiet shoes.", "position": "Scout" },
+        { "text": "A bowl of water you can bend.", "position": "Wave Controller" }
+      ]
+    },
+    {
+      "id": "rescue",
+      "text": "A friend is in trouble on the far side of the room.",
+      "options": [
+        { "text": "Charge straight through whatever's in the way.", "position": "Fisherman" },
+        { "text": "Clear their path from where you stand.", "position": "Spear Bearer" },
+        { "text": "Call out exactly where they should go.", "position": "Light Bearer" },
+        { "text": "Circle round unseen and reach them first.", "position": "Scout" },
+        { "text": "Shield them and push the danger back at the same time.", "position": "Wave Controller" }
+      ]
+    },
+    {
+      "id": "after",
+      "text": "After a hard test, what would you like people to say about you?",
+      "options": [
+        { "text": "Nobody got past them.", "position": "Fisherman" },
+        { "text": "One throw, and it was over.", "position": "Spear Bearer" },
+        { "text": "They saw it all coming.", "position": "Light Bearer" },
+        { "text": "We'd never have known without them.", "position": "Scout" },
+        { "text": "They changed the whole fight.", "position": "Wave Controller" }
+      ]
+    }
+  ]
+}
