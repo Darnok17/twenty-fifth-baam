@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "build:artifact": "node scripts/encode-model.mjs && vite build --mode artifact",
+    "check:content": "node scripts/check-content.mjs",
+    "build": "npm run check:content && tsc -b && vite build",
+    "build:artifact": "npm run check:content && node scripts/encode-model.mjs && vite build --mode artifact",
     "lint": "oxlint",
     "preview": "vite preview"
   },

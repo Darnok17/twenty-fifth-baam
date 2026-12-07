@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import data from '../data/baam.json'
+import { baam as data } from '../content'
 import { getState, setState, useStore, type Era } from '../lib/store'
 
 /*
@@ -73,7 +73,7 @@ function Positions() {
         </p>
         <p className="mt-1.5 text-[13px] text-muted">
           {pos.held
-            ? `Baam's position. ${data.positionNote}`
+            ? `Baam's position. ${data.positionNote.text}`
             : pos.teammate
               ? `${pos.teammate}'s position on Baam's team.`
               : ' '}
@@ -123,7 +123,7 @@ export default function StatsPanel() {
       {/* Lede: re-animates when the era changes */}
       <div key={`lede-${era}`} className="rise mt-10 flex max-w-[34em] flex-col gap-4 text-[17px] leading-[1.65] text-pretty text-paper/90" style={delay(4)}>
         {e.lede.map((p) => (
-          <p key={p.slice(0, 24)}>{p}</p>
+          <p key={p.text.slice(0, 24)}>{p.text}</p>
         ))}
       </div>
 
