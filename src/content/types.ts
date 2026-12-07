@@ -126,14 +126,26 @@ export interface Shot {
   fx?: { ripples?: boolean; particles?: boolean; speedlines?: boolean }
 }
 
+/** Fields any panel may carry. */
+export interface PanelBase {
+  /**
+   * Hidden behind the optional spoiler veil (Q6) until the reader reveals it, or turns on
+   * "Show spoilers" in the HUD. Consecutive spoiler panels share one veil. Only allowed in a
+   * chapter marked `veiled`.
+   */
+  spoiler?: boolean
+}
+
 /** Caption box. Story-bearing. */
-export interface NarrationPanel extends Sourced {
+export interface NarrationPanel extends Sourced, PanelBase {
   kind: 'narration'
   text: string
+  /** 'fade': fades in the first time it scrolls into view (skipped with reduced motion). */
+  enter?: 'fade'
 }
 
 /** Speech bubble. Original paraphrase only, never a quoted translation line. Story-bearing. */
-export interface BubblePanel extends Sourced {
+export interface BubblePanel extends Sourced, PanelBase {
   kind: 'bubble'
   /** Character id from characters.json; read by screen readers only. */
   speaker: string
@@ -141,36 +153,44 @@ export interface BubblePanel extends Sourced {
   style?: 'speech' | 'shout' | 'whisper' | 'thought'
 }
 
-/** Sound-effect lettering, hangul over English. */
-export interface SfxPanel {
+/**
+ * Sound-effect lettering, hangul over English. The hangul must only use syllables in the
+ * Black Han Sans subset (SFX_HANGUL below); check-content enforces it.
+ */
+export interface SfxPanel extends PanelBase {
   kind: 'sfx'
   ko: string
   en: string
 }
 
 /** Transparent cut-out onto the 3D stage. Story-bearing (its description tells the beat). */
-export interface WindowPanel extends Sourced {
+export interface WindowPanel extends Sourced, PanelBase {
   kind: 'window'
   shot: Shot
+  /** 'tall' for a slow, lingering beat or a money panel. */
+  size?: 'normal' | 'tall'
   /** Screen-reader description of what the window shows. */
   alt: string
 }
 
 /** Something the reader does: hold to open the door, Release, etc. */
-export interface InteractivePanel {
+export interface InteractivePanel extends PanelBase {
   kind: 'interactive'
   action: 'hold-door' | 'release' | 'shinsu-lab' | 'position-test' | 'tower-climb'
   label: string
 }
 
 /** Empty space between panels; its height sets the pacing. */
-export interface GutterPanel {
+export interface GutterPanel extends PanelBase {
   kind: 'gutter'
   size: 'tight' | 'normal' | 'long'
   tone?: 'black' | 'white'
 }
 
 export type Panel = NarrationPanel | BubblePanel | SfxPanel | WindowPanel | InteractivePanel | GutterPanel
+
+/** Hangul syllables in src/assets/fonts/black-han-sans-sfx.woff2 (see README to regenerate). */
+export const SFX_HANGUL = '쿠웅파앗쏴아'
 
 /** Panel kinds that must carry Sourced fields. */
 export const STORY_PANEL_KINDS = ['narration', 'bubble', 'window'] as const
@@ -182,7 +202,7 @@ export interface Chapter extends Sourced {
   part: 'prologue' | 'p1' | 'last-test' | 'gap' | 'p2'
   mood: Mood
   shot?: Shot
-  /** Optional tap-to-reveal veil for in-range twists (Q6). */
+  /** Has panels behind the optional tap-to-reveal spoiler veil (Q6); see PanelBase.spoiler. */
   veiled?: boolean
   panels: Panel[]
 }

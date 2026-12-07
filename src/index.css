@@ -455,6 +455,143 @@ body {
   html { scroll-behavior: auto; }
 }
 
+/* ==========================================================================
+ * Story chapters (M3): title drop, contents, hold-to-open door, spoiler veil,
+ * pacing per part, the Gap's fade
+ * ========================================================================== */
+
+/* Title drop: each letter falls into place once (reduced motion: no animation) */
+.cover__word { display: inline-block; white-space: nowrap; }
+.cover__letter { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes letter-drop {
+    from { opacity: 0; transform: translateY(-0.6em) rotate(-8deg); }
+    to { opacity: 1; transform: none; }
+  }
+  .cover__letter { animation: letter-drop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+}
+
+/* Cover contents: the chapter list, straight from chapters.json */
+.cover-toc { padding-block: 36px 40px; }
+.cover-toc__title { font-size: 1.6rem; line-height: 1; color: var(--panel-fg); }
+.cover-toc__list { margin-top: 14px; display: flex; flex-direction: column; }
+.cover-toc__item {
+  display: flex; align-items: baseline; gap: 14px;
+  padding: 12px 2px;
+  border-top: 1px solid color-mix(in srgb, var(--panel-fg) 15%, transparent);
+  font-size: 17px; color: var(--panel-fg);
+}
+.cover-toc__item:hover { color: var(--mood-accent); }
+.cover-toc__item:focus-visible { outline: 2px solid var(--mood-accent); outline-offset: 2px; }
+.cover-toc__kicker { flex: none; width: 4.5em; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.cover-toc__note { margin-top: 18px; font-size: 16px; line-height: 1.5; color: color-mix(in srgb, var(--panel-fg) 75%, transparent); }
+
+/* Episode list groups (Prologue, Part 1, ...) */
+.drawer__group + .drawer__group { margin-top: 18px; }
+.drawer__group-title { font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mood-accent); padding: 4px 4px 8px; }
+
+/* Pacing per part: the Last Test reads slower, with wider gutters between beats */
+.chapter[data-part="last-test"] .gutter[data-size="normal"] { height: 120px; }
+.chapter[data-part="last-test"] .gutter[data-size="long"] { height: 70vh; }
+.chapter[data-part="last-test"] .cell { padding-block: 44px; }
+.chapter[data-part="gap"] .cell { background: #050506; }
+.chapter[data-part="gap"] .chapter__head { background: #050506; }
+
+/* Caption fade (enter="fade"); set only when motion is allowed, see Caption.tsx */
+.caption[data-enter="wait"] { opacity: 0; }
+.caption[data-enter="in"] { opacity: 1; transition: opacity 1.6s ease 0.1s; }
+
+/* Scene windows declared tall in chapters.json */
+.scene-window[data-size="tall"] { height: min(90vh, 860px); }
+
+/* --- Hold to open the door (prologue). M4 dresses this up. --- */
+.hold-door { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-block: 48px; text-align: center; }
+.hold-door__btn {
+  --hold: 0;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 20px 28px 22px;
+  border: 2px solid var(--mood-accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--panel-fg);
+  font-size: 18px; font-weight: 600;
+  cursor: pointer;
+  touch-action: none; /* a held touch must not turn into a scroll or a long-press menu */
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+.hold-door__btn:focus-visible { outline: 3px solid var(--mood-accent); outline-offset: 4px; }
+.hold-door__frame {
+  position: relative;
+  width: 84px; height: 128px;
+  border: 2px solid color-mix(in srgb, var(--mood-accent) 70%, transparent);
+  border-radius: 42px 42px 2px 2px;
+  overflow: hidden;
+  background: #000;
+}
+/* Light pours through the door as it opens: a warm column that widens with --hold */
+.hold-door__light {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, #fff6dc 0%, var(--mood-accent) 45%, transparent 75%);
+  transform-origin: 50% 100%;
+  transform: scaleX(calc(0.04 + var(--hold) * 0.96));
+  opacity: calc(0.25 + var(--hold) * 0.75);
+}
+.hold-door__meter { width: 160px; height: 4px; background: color-mix(in srgb, var(--panel-fg) 20%, transparent); border-radius: 2px; overflow: hidden; }
+.hold-door__fill { display: block; height: 100%; background: var(--mood-accent); transform-origin: left; transform: scaleX(var(--hold)); }
+.hold-door__hint { font-size: 16px; line-height: 1.45; color: color-mix(in srgb, var(--panel-fg) 78%, transparent); max-width: 26em; }
+.hold-door[data-open] .hold-door__btn { cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes door-glow { 50% { box-shadow: 0 0 36px 4px color-mix(in srgb, var(--mood-accent) 55%, transparent); } }
+  .hold-door[data-open] .hold-door__frame { animation: door-glow 2.8s ease-in-out infinite; }
+}
+
+/* --- Spoiler veil --- */
+.veil { position: relative; }
+.veil__card {
+  position: absolute; inset: 0; z-index: 2;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--panel-fg) 6%, transparent) 14px 15px),
+    var(--panel-bg);
+  border-block: 3px solid var(--panel-fg);
+}
+/* The message stays in view while the reader scrolls through the covered stretch */
+.veil__sticky {
+  position: sticky; top: calc(var(--hud-h) + 16px);
+  margin: 0 auto; padding: 40px 28px;
+  max-width: 34em;
+  color: var(--panel-fg);
+}
+.veil__title { font-family: var(--font-display); font-variation-settings: "wdth" 62; font-weight: 800; font-size: 1.8rem; line-height: 1; text-transform: uppercase; }
+.veil__text { margin-top: 12px; font-size: 17px; line-height: 1.5; }
+.veil__actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
+.veil__btn {
+  font-size: 16px; font-weight: 600;
+  padding: 10px 18px; border-radius: 999px;
+  background: var(--panel-fg); color: var(--panel-bg);
+  border: 2px solid var(--panel-fg);
+  cursor: pointer;
+}
+.veil__btn--quiet { background: transparent; color: var(--panel-fg); }
+.veil__btn:focus-visible { outline: 3px solid var(--mood-accent); outline-offset: 3px; }
+.veil__content:focus { outline: none; }
+/* While covered, the windows underneath mustn't show the stage through the card */
+.veil:not([data-shown]) .veil__content { visibility: hidden; }
+@media (max-width: 480px) { .veil__sticky { padding: 32px 16px; } }
+
+/* HUD spoiler switch: a dot that lights when spoilers are shown */
+.hud-toggle { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.hud-toggle__dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; }
+.hud-toggle[aria-pressed="true"] .hud-toggle__dot { background: var(--mood-accent); border-color: var(--mood-accent); }
+.hud-toggle__short { display: none; }
+@media (max-width: 480px) {
+  .hud-toggle__long { display: none; }
+  .hud-toggle__short { display: inline; }
+  .hud__bar { gap: 10px; padding: 0 12px; }
+  .hud-btn { padding: 6px 10px; }
+}
+
 /* Shot system debug overlay (dev only, ?debug=shots) */
 .shot-debug {
   position: fixed; right: 8px; bottom: 8px; z-index: 60;

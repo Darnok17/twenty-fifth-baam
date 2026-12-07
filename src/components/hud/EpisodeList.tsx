@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { goToChapter } from '../../lib/scroll'
 import { prefersReducedMotion, useStore } from '../../lib/store'
-import { toc } from '../../lib/toc'
+import { tocGroups } from '../../lib/toc'
 
 /*
  * The chapter list drawer. A native modal <dialog>: everything behind it is inert, so focus
@@ -55,26 +55,31 @@ export default function EpisodeList({ open, onClose }: { open: boolean; onClose:
           </button>
         </div>
         <nav aria-label="Chapters" className="mt-6">
-          <ol className="flex flex-col">
-            {toc.map((t) => (
-              <li key={t.id}>
-                <a
-                  href={`#${t.id}`}
-                  className="drawer__item"
-                  aria-current={t.id === current ? 'location' : undefined}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    onClose()
-                    // Wait for the dialog to close (it restores focus to its opener first)
-                    requestAnimationFrame(() => goToChapter(t.id, prefersReducedMotion))
-                  }}
-                >
-                  <span className="drawer__kicker">{t.kicker}</span>
-                  <span>{t.title}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
+          {tocGroups.map((g) => (
+            <div key={g.group} className="drawer__group">
+              {g.group && <h3 className="drawer__group-title">{g.group}</h3>}
+              <ol className="flex flex-col">
+                {g.entries.map((t) => (
+                  <li key={t.id}>
+                    <a
+                      href={`#${t.id}`}
+                      className="drawer__item"
+                      aria-current={t.id === current ? 'location' : undefined}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        onClose()
+                        // Wait for the dialog to close (it restores focus to its opener first)
+                        requestAnimationFrame(() => goToChapter(t.id, prefersReducedMotion))
+                      }}
+                    >
+                      <span className="drawer__kicker">{t.kicker}</span>
+                      <span>{t.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
         </nav>
       </div>
     </dialog>

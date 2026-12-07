@@ -17,6 +17,7 @@ export default function Chapter({
   mood,
   header = true,
   shot,
+  part,
   children,
 }: {
   id: string
@@ -26,13 +27,15 @@ export default function Chapter({
   /** false for chapters that draw their own title (the cover) */
   header?: boolean
   shot?: Shot
+  /** story part (prologue, p1, last-test, gap, p2); lets the CSS pace each part differently */
+  part?: string
   children: ReactNode
 }) {
   const ref = useRef<HTMLElement>(null)
   useEffect(() => (ref.current ? trackChapter(ref.current, id) : undefined), [id])
   useEffect(() => (ref.current && shot ? registerShot(id, ref.current, shot, { anchor: 'top' }) : undefined), [id, shot])
   return (
-    <section ref={ref} id={id} data-mood={mood} className="chapter" aria-labelledby={`${id}-title`}>
+    <section ref={ref} id={id} data-mood={mood} data-part={part} className="chapter" aria-labelledby={`${id}-title`}>
       {header && (
         <header className="chapter__head">
           <p className="chapter__kicker">{kicker}</p>

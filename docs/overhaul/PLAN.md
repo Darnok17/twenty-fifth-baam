@@ -325,3 +325,26 @@ A `ShotDirector` blends between the current and next shot using section progress
   - real GPU FPS numbers (needs a machine with a GPU)
   - `speedlines` and `setPiece` drive nothing yet (M4)
   - the lab's touch orbit is horizontal-only by design
+
+### M3: Story chapters (branch `overhaul/m3-story-chapters`, stacked on M2)
+- **Content.** The demo chapter is gone. `chapters.json` now holds six chapters, all paraphrased dialogue (Q4), no lineage reveals (Q3), nothing past Season 2 (Q1, Q2):
+  1. `prologue` (`cave`): the dark, Rachel's light, her leaving, the door. Episode-1 panels are `[1, 1]`, verified; Rachel's wish to see the stars stays unverified.
+  2. `irregular` (`floor-2`): arrival in daylight, meeting Khun and Rak, learning shinsu.
+  3. `tests` (`tests`): the Second Floor tests and the Position Test (Spear Bearer, Light Bearer, Wave Controller).
+  4. `last-test` (`last-test`, `veiled`): the final test of Season 1, Rachel's betrayal; long gutters, tone over detail.
+  5. `gap` (`viole`): black gutters and two captions that fade in.
+  6. `viole` (`viole`, one `workshop` window): the new name, FUG Slayer Candidate, colder and stronger, distance from friends, then three money panels (Thorn, Green April, several Baangs).
+
+  Every chapter has a chapter shot and 1–4 window shots (camera, mood, shinsu, FX; `setPiece` set to `door`, `lighthouses`, `thorn-shards`, `green-april` for M4). Only `episodes: [1, 1]` is claimed anywhere; everything else is `null`, `verified: false`.
+- **Speakers.** `characters.json` has Baam, Rachel, Khun and Rak (name, one safe line, position), so bubbles get proper sr-only speaker names. M5 builds on it.
+- **Cover.** The title letters itself in (CSS, off with reduced motion; the `h1` keeps one accessible name), and an episode list from `chapters.json` sits under it.
+- **Hold to open the door** (`strip/HoldDoor.tsx`): hold the button 1.2 s (mouse, pen, touch), or hold Space/Enter while it has focus; letting go drains it. A click from assistive tech (no pointer press, `detail === 0`) opens it at once. Reduced motion: the fill steps in quarters and the open door doesn't pulse. On open it fires `releaseWave()` and sets `doorOpenAt` in the store for M4's door set piece. It never blocks reading.
+- **Spoiler veil** (Q6, `strip/SpoilerVeil.tsx`): consecutive panels marked `spoiler` share one opaque card with a sticky message and two real buttons ("Show these panels", "Always show spoilers"). The panels underneath keep their height (so shots and pacing don't jump) and are `inert` plus `visibility: hidden` until revealed; revealing moves focus to them. The HUD has a "Show spoilers" switch (`aria-pressed`), remembered in `localStorage` with every access in try/catch. `check-content` only allows `spoiler` panels in a `veiled` chapter.
+- **Episode list.** Entries come from `chapters.json` (titles and parts), grouped as Prologue / Part 1 · Season 1 / Between the parts / Part 2 · Season 2 / Bonus pages.
+- **Content model and check.** New optional fields: `spoiler` on any panel, `enter: 'fade'` on narration, `size: 'tall'` on windows. `check-content` now also checks parts, interactive actions, gutter and window sizes, duplicate chapter ids, that every bubble's speaker is in `characters.json`, and that SFX hangul is inside the Black Han Sans subset (`SFX_HANGUL`; the subset itself is unchanged).
+- **Pacing.** The Last Test widens its gutters (normal 120px, long 70vh) and cells; the Gap is black.
+- **Ledger.** `ledger.md` has a row for every strip claim and speaker line, and five new VERIFY items (the Season 1 finale's staging and Rachel's motive wording, Rachel and the stars, the FUG wording, Rak's "turtles" and Khun's first impression, the Part 2 beats' order).
+- **Kept:** the render pause, shot blending, the lab interaction, the model credit, pinned versions (no new dependencies). Main JS is 272 KB (budget 280 KB; the story content added about 17 KB).
+- **Checked:** lint, check:content, build and build:artifact pass. Playwright (headless Chromium, SwiftShader) at 1440×900 and 390×844: every chapter, no horizontal overflow, no reading text under 16px in the strip; hold-to-open with the mouse (a short tap doesn't open it, a 1.5 s hold does), with Space held (an Enter tap doesn't, the page doesn't scroll), and with a synthetic assistive-tech click; the veil (inert, empty to the accessibility tree except its buttons; reveal moves focus; the HUD switch lifts it and survives a reload); reduced motion (no title drop, no fades, no SFX pop, the hold still works).
+- **Deferred to M4:** the door, lighthouse, Thorn and Green April set pieces (declared in the shots, not drawn yet), the page tear for the Gap (a fade for now), and the SFX only appearing after the door opens.
+

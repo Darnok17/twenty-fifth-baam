@@ -11,6 +11,8 @@ import type { Mood } from '../content/types'
  *   - the reader (src/lib/scroll.ts) reports the chapter on screen, how far through it the
  *     reader is, and how many scene windows are visible (the canvas pauses at zero)
  *   - src/lib/shots.ts reports which two shots the stage is blending, and how far
+ *   - the prologue's hold-to-open panel reports when the door opens (M4's door set piece reads it)
+ *   - the HUD's "Show spoilers" switch lifts every spoiler veil at once (remembered per browser)
  */
 export type Era = 'p1' | 'p2'
 
@@ -32,6 +34,27 @@ type State = {
   shotTo: string // next shot key ahead of it
   shotMix: number // 0..1 blend from shotFrom to shotTo
   labEngaged: boolean // pointer over, or focus inside, the shinsu lab window (head tracking on)
+  doorOpenAt: number // performance.now() when the reader opened the prologue door, 0 = still shut
+  showSpoilers: boolean // HUD switch: every spoiler veil starts lifted
+}
+
+/* "Show spoilers" is remembered in localStorage. Storage can be missing or throw (private
+ * windows, blocked site data, sandboxed iframes), so every access is guarded. */
+const SPOILER_KEY = 'baam:show-spoilers'
+function readSpoilerPref() {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(SPOILER_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+export function setShowSpoilers(on: boolean) {
+  setState({ showSpoilers: on })
+  try {
+    window.localStorage.setItem(SPOILER_KEY, on ? '1' : '0')
+  } catch {
+    // not remembered, but the switch still works for this visit
+  }
 }
 
 let state: State = {
@@ -52,6 +75,8 @@ let state: State = {
   shotTo: 'cover',
   shotMix: 0,
   labEngaged: false,
+  doorOpenAt: 0,
+  showSpoilers: readSpoilerPref(),
 }
 const listeners = new Set<() => void>()
 

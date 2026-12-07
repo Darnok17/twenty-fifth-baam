@@ -13,6 +13,10 @@ const SEASONS = [1, 2]
 const DIR = 'src/content'
 const STORY_PANEL_KINDS = ['narration', 'bubble', 'window']
 const PANEL_KINDS = ['narration', 'bubble', 'sfx', 'window', 'interactive', 'gutter']
+const PARTS = ['prologue', 'p1', 'last-test', 'gap', 'p2']
+const INTERACTIVE_ACTIONS = ['hold-door', 'release', 'shinsu-lab', 'position-test', 'tower-climb']
+// Keep in sync with SFX_HANGUL in src/content/types.ts and the README's subset command
+const SFX_HANGUL = '쿠웅파앗쏴아'
 
 const errors = []
 const unverified = []
@@ -108,12 +112,24 @@ const checkers = {
         fail(w, 'shinsu needs numeric baang, myun and soo')
       if (s.fx !== undefined && !isObj(s.fx)) fail(w, 'fx must be an object')
     }
+    let speakers = new Set()
+    try {
+      speakers = new Set(JSON.parse(readFileSync(join(DIR, 'characters.json'), 'utf8')).characters.map((c) => c.id))
+    } catch {
+      // characters.json reports its own errors
+    }
     requireFields('chapters', d, { chapters: 'array' })
+    const ids = new Set()
+    for (const c of d?.chapters ?? []) {
+      if (ids.has(c?.id)) fail('chapters', `duplicate chapter id "${c.id}"`)
+      ids.add(c?.id)
+    }
     if (d?.version !== 1) fail('chapters', '"version" must be 1')
     eachArray('chapters.chapters', d?.chapters, (w, c) => {
       requireFields(w, c, { id: 'string', title: 'string', part: 'string', mood: 'string', panels: 'array' })
       sourced(w, c)
       if (c?.mood !== undefined && !MOODS.includes(c.mood)) fail(w, `"mood" must be one of ${MOODS.join(' | ')}`)
+      if (c?.part !== undefined && !PARTS.includes(c.part)) fail(w, `"part" must be one of ${PARTS.join(' | ')}`)
       if (c?.shot !== undefined) shot(`${w}.shot`, c.shot)
       eachArray(`${w}.panels`, c?.panels, (w2, p) => {
         if (!PANEL_KINDS.includes(p?.kind)) return fail(w2, `"kind" must be one of ${PANEL_KINDS.join(' | ')}`)
@@ -128,6 +144,16 @@ const checkers = {
         requireFields(w2, p, req)
         if (STORY_PANEL_KINDS.includes(p.kind)) sourced(w2, p)
         if (p.kind === 'window' && isObj(p.shot)) shot(`${w2}.shot`, p.shot)
+        if (p.kind === 'window' && p.size !== undefined && !['normal', 'tall'].includes(p.size)) fail(w2, '"size" must be normal | tall')
+        if (p.kind === 'interactive' && !INTERACTIVE_ACTIONS.includes(p.action)) fail(w2, `"action" must be one of ${INTERACTIVE_ACTIONS.join(' | ')}`)
+        if (p.kind === 'gutter' && !['tight', 'normal', 'long'].includes(p.size)) fail(w2, '"size" must be tight | normal | long')
+        if (p.kind === 'sfx' && typeof p.ko === 'string') {
+          const missing = [...p.ko].filter((ch) => /[\uAC00-\uD7A3]/.test(ch) && !SFX_HANGUL.includes(ch))
+          if (missing.length) fail(w2, `hangul ${missing.join('')} is not in the Black Han Sans subset (${SFX_HANGUL}); regenerate it (README) and update SFX_HANGUL`)
+        }
+        if (p.spoiler !== undefined && typeof p.spoiler !== 'boolean') fail(w2, '"spoiler" must be a boolean')
+        if (p.spoiler && c?.veiled !== true) fail(w2, 'spoiler panels are only allowed in a chapter with "veiled": true')
+        if (p.kind === 'bubble' && !speakers.has(p.speaker)) fail(w2, `speaker "${p.speaker}" is not in characters.json`)
       })
     })
   },

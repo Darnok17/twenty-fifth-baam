@@ -77,7 +77,7 @@ Quantization and WebP textures are read natively by three.js, so no extra decode
   const out = await subsetFont(readFileSync('BlackHanSans-Regular.ttf'), '쿠웅파앗쏴아', { targetFormat: 'woff2' })
   writeFileSync('src/assets/fonts/black-han-sans-sfx.woff2', out)
   ```
-  A syllable missing from the subset falls back to the Noto Serif KR subset, then the system's Korean font.
+  A syllable missing from the subset would fall back to the Noto Serif KR subset, then the system's Korean font, so `npm run check:content` rejects any SFX whose hangul isn't in the list (`SFX_HANGUL` in `scripts/check-content.mjs` and `src/content/types.ts`; update both when you regenerate). The story chapters (M3) use only 쿠웅, 파앗 and 쏴아, so the subset is unchanged.
 - **Moods:** each chapter has a palette (`cave`, `floor-2`, `tests`, `last-test`, `viole`, `workshop`, `hidden-floor`, `train`) set by `data-mood` on its section and, for the chapter being read, on `<html>`. `data-era` still drives the character file.
 - Sentence-case labels, thin rules instead of boxes, no glows on the page itself.
 

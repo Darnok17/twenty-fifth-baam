@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import EpisodeList from './EpisodeList'
 import ProgressLine, { ProgressBar } from './ProgressLine'
+import SpoilerToggle from './SpoilerToggle'
 
 /*
  * Reader HUD, fixed at the top: progress line, current chapter, and the episode list.
- * The audio toggle joins it in M6.
+ * "Show spoilers" lifts the spoiler veils. The audio toggle joins it in M6.
  */
 export default function Hud() {
   const [open, setOpen] = useState(false)
@@ -17,6 +18,7 @@ export default function Hud() {
           <span className="sr-only">Tower of God fan page</span>
         </p>
         <ProgressLine />
+        <SpoilerToggle />
         <button type="button" className="hud-btn" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
           Episodes
         </button>
