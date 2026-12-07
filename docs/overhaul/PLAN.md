@@ -268,3 +268,125 @@ A `ShotDirector` blends between the current and next shot using section progress
 - `src/content/ledger.md` lists every story claim on the page and the VERIFY checklist.
 - `scripts/check-content.mjs` (`npm run check:content`) runs first in `build` and `build:artifact`. It fails on any episode over 450, a missing `episodes` field, `episodes: null` on a verified entry, or missing required fields. It was tested with a temporary `[451, 451]` entry, which made it fail.
 - **Gate:** the user signs off the VERIFY checklist in `src/content/ledger.md` before M3 ships story content.
+
+### M1: Reader shell (branch `overhaul/m1-reader-shell`, stacked on M0)
+- `src/App.tsx` is now the reader: a fixed full-viewport stage (lazy `Scene`, model preload, WebGL check, error boundaries and `LoadLine` kept), a centered 720px strip (full-bleed on phones), and the HUD. A scrim with a strip-wide hole dims the stage beside the column.
+- Strip primitives in `src/components/strip/`: `Strip`, `Chapter` (episode-style header, "Ch. 01" kicker, no episode numbers), `Panel` (maps each `chapters.json` panel kind), `Gutter`, `Bubble` (SVG body and tail; speech, shout, whisper, thought; speaker sr-only), `Caption`, `Sfx` (Black Han Sans hangul behind Bangers English; scale-pop on enter), `SceneWindow` (transparent cut-out; reports visibility).
+- The built-in cover (a full-height window with the title) and codex (today's `StatsPanel` as the placeholder character file, then a shinsu-lab window holding `ShinsuControls`, then the credits) wrap the chapters from `chapters.json`.
+- `chapters.json` has one demo chapter ("Demo: the panel kit") with generic placeholder text only, `verified: false`, `episodes: null`; M3 replaces it.
+- HUD in `src/components/hud/`: progress line (strip progress plus the current chapter name), and the episode-list drawer (native modal `<dialog>`, Tab trapped, Esc and backdrop close it, picking a chapter focuses its heading). Skip link to the codex.
+- `src/lib/scroll.ts`: ScrollTrigger feeds `chapter`, `chapterProgress`, `stripProgress` and `windowsVisible` into the store. GSAP loads as its own chunk after first render, which keeps main JS at ~249 KB (budget 280 KB). `Scene.tsx` now renders only while a window is visible, which replaces its IntersectionObserver. The camera is unchanged.
+- `src/index.css`: mood tokens for all eight moods on `<html data-mood>` and on each chapter section (`data-era` still drives the character file), plus lettering classes. Fonts: `@fontsource/bangers@5.3.0` and `@fontsource-variable/shantell-sans@5.3.0` pinned exactly. Black Han Sans is a committed 3.5 KB subset (쿠 웅 파 앗 쏴 아) made with `subset-font`, because fontTools wasn't available; the glyph list and command are in the README.
+- Deferred:
+  - The stage ignores pointer input in the reader, so wheel and touch always scroll the page. That means no OrbitControls drag and no click-to-release on the canvas; the Release button still works. M2 re-enables controls inside the lab and showcases.
+  - The `StatsPanel` meta labels are still 13px. M5 restyles the file.
+  - DOM order is skip link, HUD, strip, so the HUD comes before the strip in the Tab order.
+- Checked: lint, check-content, build and build:artifact pass. Playwright (headless Chromium, SwiftShader) at 1440×900 and 390×844 confirmed chapter and mood tracking, the render pause between windows, no horizontal overflow on the phone, the keyboard path (skip link, Episodes, drawer trap, Esc, chapter jump), and that reduced motion leaves the SFX static and visible.
+
+### M2: Shot system (branch `overhaul/m2-shot-system`, stacked on M1)
+- `Scene.tsx` is split into `src/components/scene/`:
+  - `Scene.tsx` composes the parts and stays lazy-loaded from `App`.
+  - `Character.tsx` holds `CharacterModel`, the outline, `ShinsuOrb`/`Baang` and `BackGlow`. The logic is unchanged and the StrictMode scale reset is kept.
+  - `Lights.tsx`, `Post.tsx` and `ShotDirector.tsx`.
+  - `CameraRig` and the static `OrbitControls` are gone.
+- **Shots.** `src/lib/shots.ts` keeps one shot key per chapter (anchored near its top) and per scene window (anchored at its center). On scroll it writes `shotFrom`, `shotTo` and `shotMix` into the store; the mix uses a smoothstep with a hold around each key. `ShotDirector` reads them with `getState()` every frame and blends:
+  - the camera's position, target and fov
+  - the mood
+  - the shinsu (Baang/Myun/Soo)
+  - the FX levels: ripples and particles; speed lines are carried, unused until M4
+
+  `setPiece` is carried through, unused until M4. Framing backs off on portrait and square screens, like the old `CameraRig` did. The cover keeps a 2.2 s intro ease-in. Damping smooths scroll steps, and the camera snaps after a render pause. Reduced motion: hard cut to the nearer shot, covered by a 0.35 s fade from the sky color.
+- **Shot sources.**
+  - `chapters.json`: a chapter-level `shot`, plus window `shot`s. The demo chapter has a close-up chapter shot and two windows (a side view, and a wide Tower view in `last-test`). Generic alt text only, no story facts.
+  - `App.tsx`: cover and codex shots. The codex shots take `floor-2` / `viole` from the Part 1 / Part 2 switch.
+  - `check-content` now validates shot shape and mood names.
+- **Moods.** `src/components/mood.ts` defines 8 palettes:
+  - fields: sky and fog, ambient, outline, Tower body/ledge/lines/glow/haze, window light, water, back glow, vignette, `night`
+  - `MoodController` blends between any two moods
+  - `useMood` registers listeners
+
+  `era.ts` is now a wrapper (`useEra(t)` with `t = palette.night`, plus `EraController`, `mix` and `mixColor`). `TowerWorld.tsx`, `Character`, `Lights` and `Post` use `useMood`.
+- **Interaction.** `SceneWindow` has an `interactive` flag, used only by the shinsu lab, with the logic in `strip/labInput.ts`:
+  - drag turns the camera within the old OrbitControls limits; it's a custom orbit layered on the shot, so scroll blending never fights it
+  - a click releases a wave
+  - the head follows the pointer only while the pointer is over the lab or focus is inside it
+  - with the window focused: arrow keys turn, +/− zoom, Space or Enter releases
+  - a visible hint is shown
+  - touch keeps `pan-y`, and the wheel always scrolls the page
+
+  Everywhere else the stage takes no input.
+- **Debug.** `?debug=shots` (dev builds only; not in the production bundle) shows the chapter, both shots with their moods, the mix, the visible windows and the FPS.
+- **Kept:** the render pause while no window is visible, the `PerformanceMonitor` tiers, the DPR caps, the model credit, and M1's a11y behaviour. Main JS is 254 KB (budget 280 KB). The Scene chunk is 1.28 MB, about the same as before.
+- **Checked:**
+  - lint, check:content, build and build:artifact pass
+  - Playwright at 1440×900 and 390×844: scroll-driven shots at 8 positions, the reduced-motion cut fade, the Part 1 → Part 2 switch (stage goes day → night), and the lab with mouse drag, click, keys, and the wheel still scrolling
+  - FPS measured only with software GL (no GPU in this environment)
+- **Deferred:**
+  - real GPU FPS numbers (needs a machine with a GPU)
+  - `speedlines` and `setPiece` drive nothing yet (M4)
+  - the lab's touch orbit is horizontal-only by design
+
+### M3: Story chapters (branch `overhaul/m3-story-chapters`, stacked on M2)
+- **Content.** The demo chapter is gone. `chapters.json` now holds six chapters, all paraphrased dialogue (Q4), no lineage reveals (Q3), nothing past Season 2 (Q1, Q2):
+  1. `prologue` (`cave`): the dark, Rachel's light, her leaving, the door. Episode-1 panels are `[1, 1]`, verified; Rachel's wish to see the stars stays unverified.
+  2. `irregular` (`floor-2`): arrival in daylight, meeting Khun and Rak, learning shinsu.
+  3. `tests` (`tests`): the Second Floor tests and the Position Test (Spear Bearer, Light Bearer, Wave Controller).
+  4. `last-test` (`last-test`, `veiled`): the final test of Season 1, Rachel's betrayal; long gutters, tone over detail.
+  5. `gap` (`viole`): black gutters and two captions that fade in.
+  6. `viole` (`viole`, one `workshop` window): the new name, FUG Slayer Candidate, colder and stronger, distance from friends, then three money panels (Thorn, Green April, several Baangs).
+
+  Every chapter has a chapter shot and 1–4 window shots (camera, mood, shinsu, FX; `setPiece` set to `door`, `lighthouses`, `thorn-shards`, `green-april` for M4). Only `episodes: [1, 1]` is claimed anywhere; everything else is `null`, `verified: false`.
+- **Speakers.** `characters.json` has Baam, Rachel, Khun and Rak (name, one safe line, position), so bubbles get proper sr-only speaker names. M5 builds on it.
+- **Cover.** The title letters itself in (CSS, off with reduced motion; the `h1` keeps one accessible name), and an episode list from `chapters.json` sits under it.
+- **Hold to open the door** (`strip/HoldDoor.tsx`): hold the button 1.2 s (mouse, pen, touch), or hold Space/Enter while it has focus; letting go drains it. A click from assistive tech (no pointer press, `detail === 0`) opens it at once. Reduced motion: the fill steps in quarters and the open door doesn't pulse. On open it fires `releaseWave()` and sets `doorOpenAt` in the store for M4's door set piece. It never blocks reading.
+- **Spoiler veil** (Q6, `strip/SpoilerVeil.tsx`): consecutive panels marked `spoiler` share one opaque card with a sticky message and two real buttons ("Show these panels", "Always show spoilers"). The panels underneath keep their height (so shots and pacing don't jump) and are `inert` plus `visibility: hidden` until revealed; revealing moves focus to them. The HUD has a "Show spoilers" switch (`aria-pressed`), remembered in `localStorage` with every access in try/catch. `check-content` only allows `spoiler` panels in a `veiled` chapter.
+- **Episode list.** Entries come from `chapters.json` (titles and parts), grouped as Prologue / Part 1 · Season 1 / Between the parts / Part 2 · Season 2 / Bonus pages.
+- **Content model and check.** New optional fields: `spoiler` on any panel, `enter: 'fade'` on narration, `size: 'tall'` on windows. `check-content` now also checks parts, interactive actions, gutter and window sizes, duplicate chapter ids, that every bubble's speaker is in `characters.json`, and that SFX hangul is inside the Black Han Sans subset (`SFX_HANGUL`; the subset itself is unchanged).
+- **Pacing.** The Last Test widens its gutters (normal 120px, long 70vh) and cells; the Gap is black.
+- **Ledger.** `ledger.md` has a row for every strip claim and speaker line, and five new VERIFY items (the Season 1 finale's staging and Rachel's motive wording, Rachel and the stars, the FUG wording, Rak's "turtles" and Khun's first impression, the Part 2 beats' order).
+- **Kept:** the render pause, shot blending, the lab interaction, the model credit, pinned versions (no new dependencies). Main JS is 272 KB (budget 280 KB; the story content added about 17 KB).
+- **Checked:** lint, check:content, build and build:artifact pass. Playwright (headless Chromium, SwiftShader) at 1440×900 and 390×844: every chapter, no horizontal overflow, no reading text under 16px in the strip; hold-to-open with the mouse (a short tap doesn't open it, a 1.5 s hold does), with Space held (an Enter tap doesn't, the page doesn't scroll), and with a synthetic assistive-tech click; the veil (inert, empty to the accessibility tree except its buttons; reveal moves focus; the HUD switch lifts it and survives a reload); reduced motion (no title drop, no fades, no SFX pop, the hold still works).
+- **Deferred to M4:** the door, lighthouse, Thorn and Green April set pieces (declared in the shots, not drawn yet), the page tear for the Gap (a fade for now), and the SFX only appearing after the door opens.
+
+
+### M4: Set pieces and FX (branch `overhaul/m4-setpieces-fx`, stacked on M3)
+- **Set pieces** in `src/components/scene/setpieces/`. All are procedural (primitives, simple materials, canvas-drawn glow textures) and abstract; none copies an in-story design.
+  - `Door`: a frame of light bars with two dark leaves on the shinsu sea, behind him. While the reader holds the prologue button the leaves strain open a crack (`doorHold`). Once `doorOpenAt` is set they swing open and light spills across the water.
+  - `Lighthouses`: framed glass cubes with bright cores and faint beams in a loose ring (Position Test).
+  - `ThornShards`: a swarm of crimson-black splinters that snaps into one line, holds, then scatters.
+  - `GreenApril`: an emerald needle looping around him with a tapered ribbon trail. The trail samples the path in the past, so it doesn't depend on frame rate and also works as a still.
+  - `Train`: a generic night train on the horizon with lit windows. No chapter names it yet.
+  - `FloorRings`: glowing rings on chosen Tower floors with a pulsing current floor. `setpieces/floorRings.ts` holds the marks for M5's Tower map. The Tower layout moved to `src/components/tower.ts` so both can share it.
+  - **Mounting.** `setpieces/index.tsx` mounts only the pieces named by the two shots being blended or the shot just before or after them (`nearbySetPieces` in `lib/shots.ts`). Each piece is its own lazy chunk of 2–4 KB, and leaving the area unmounts it. `ShotDirector` writes `setPieceLive` (0..1 per piece) from the shot mix, and pieces fade or scale with it.
+  - **Mood and tier.** Every piece takes its colors from the mood palette (`useMood`). On the low tier they use fewer instances and unlit materials, with no beams, halo or door point light.
+  - **Reduced motion.** Pieces hold a still pose. The door doesn't swing and its light fades up.
+  - **Dev only:** `?setpiece=train,floor-rings` forces pieces on, and `?quality=low` forces the low tier.
+- **Shot FX** in `src/components/strip/fx/`:
+  - `SpeedLines`: radial SVG wedges.
+  - `Halftone`: a CSS dot screen.
+  - Impact windows (shots with `fx.speedlines`) get both, faded by `--impact`, which `fx/impact.ts` measures from the window's distance to the viewport middle. That rAF loop runs only while the window is on screen.
+  - In 3D, `fxLive.speedlines` makes the rising particles stream faster.
+  - SFX panels carry a light halftone. On first entry they pop, give a 0.38 s shake of about 3 px, and call `releaseWave()`.
+  - `PageTear`: the Last Test's paper ends in a ragged SVG edge over black. Scrolling (ScrollTrigger scrub via `trackProgress`) moves the tear up the page while a torn strip falls away. A new `transition: "tear"` gutter at the end of `last-test` uses it. It replaces the Gap's caption fades, which are removed from the content.
+  - **Reduced motion:** no pop, no shake, no wave from SFX, static speed lines, and a still torn edge.
+- **Photosensitivity.** Waves are split into motion (shockwave, particles, Baangs thrown outward) and a separate flash (bloom swell and the orb's light spike, via `flashStrength`). Flashes are spaced at least 340 ms apart, so there are never more than 3 per second, and there are none with reduced motion. Checked by firing a wave every 40 ms for 1 s: 3 flashes. Nothing strobes full-screen.
+- **M3 leftover fixed.** The door's KRRM (`"after": "door-open"` on the SFX panel) keeps its space but stays hidden until the door opens, then pops.
+- **Content model and check.** New optional fields: `after: 'door-open'` on SFX panels and `transition: 'tear'` on gutters. `SET_PIECES` is now exported from `types.ts`. `check-content` validates `setPiece`, `after` and `transition`. No new story facts and no episode claims changed.
+- **Sizes.** Main JS is 274.4 KB (budget 280; +2.7 KB). The Scene chunk is 1,284.3 KB (+1.5 KB over M3's 1,282.8 KB). Set-piece chunks add 15.8 KB in total, `PageTear` 1.4 KB and `common` 0.8 KB, so 3D growth is about 18 KB against the 150 KB budget. No new dependencies. The render pause with no window on screen is unchanged.
+- **Checked.**
+  - lint (0 warnings), check:content, build and build:artifact pass.
+  - Playwright (headless Chromium, SwiftShader) at 1440×900 and 390×844:
+    - the door shut, then opened by a mouse hold
+    - KRRM hidden before the door opens and shown after
+    - lighthouses, Thorn, Green April and the Baangs window
+    - an SFX impact and the speed-line window
+    - the tear at two scroll points
+    - reduced motion (no shake or pop attributes, speed-line animation `none`, still tear, open door)
+    - the low tier (`?quality=low`)
+    - train and floor rings forced on
+    - no horizontal overflow
+- **Deferred.**
+  - Real-GPU frame rates (SwiftShader only here).
+  - `train` stays unreferenced until a chapter needs it (Season 2's train arc isn't in the strip).
+  - `FloorRings` gets wired to the Tower map in M5.
+  - The hold button still changes width when its label switches to "The door is open" (M3 behaviour).

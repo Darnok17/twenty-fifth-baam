@@ -32,19 +32,25 @@ npm run build:artifact  # build for the Claude artifact preview -> dist-artifact
 |---|---|
 | `src/content/baam.json` | All text and stats, with separate Part 1 and Part 2 content. Every story claim carries `episodes`, `verified` and `season`. Edit this to change content. |
 | `src/content/types.ts` | Types for all content: the character profile, plus the chapters/panels, characters and floors used by the upcoming story strip. |
-| `src/content/chapters.json` · `characters.json` · `floors.json` | Story strip and codex content (empty for now). |
+| `src/content/chapters.json` · `characters.json` · `floors.json` | Story strip and codex content. `chapters.json` holds one placeholder demo chapter (generic text, unverified) until the story chapters land. |
 | `src/content/ledger.md` | The canon ledger: every story claim, where it's used, its episode range, and the VERIFY checklist. |
 | `scripts/check-content.mjs` | Fails the build if any content goes past episode 450, lacks an episode reference, or is missing fields. Prints what still needs verifying. |
 | `docs/overhaul/PLAN.md` | The plan for the webtoon-style overhaul, with a status entry per milestone. |
-| `src/App.tsx` | Page layout. Lazy-loads the 3D scene and starts the model download immediately. |
-| `src/components/Scene.tsx` | The 3D scene: model loading, anime outline, camera sweep, shinsu orb, lighting, post-processing, adaptive quality. |
+| `src/App.tsx` | Reader layout: the fixed 3D stage, the strip (cover, story chapters, codex) and the HUD. Lazy-loads the 3D scene and starts the model download immediately. |
+| `src/components/strip/` | Strip primitives: `Strip`, `Chapter`, `Panel`, `Gutter`, `Bubble`, `Caption`, `Sfx`, `SceneWindow`, driven by the panel types in `src/content/types.ts`. |
+| `src/components/hud/` | Reader HUD: progress line with the current chapter, the episode list drawer, and the dev-only shot debug overlay (`?debug=shots`). |
+| `src/lib/scroll.ts` | ScrollTrigger → store: current chapter, chapter and strip progress, visible scene windows. |
+| `src/lib/toc.ts` | Reader table of contents and the mood for each chapter. |
+| `src/components/scene/` | The 3D stage: `Scene` (composes the parts, adaptive quality, render pause), `Character` (model loading, anime outline, shinsu orb), `Lights`, `Post` (post-processing) and `ShotDirector` (scroll-driven camera, mood, shinsu and FX). |
+| `src/lib/shots.ts` | Shot keys along the strip: finds the two shots around the middle of the viewport and the mix between them; the shinsu lab's orbit offsets. |
+| `src/components/mood.ts` | The eight mood palettes for the 3D stage and blending between any two. |
 | `src/components/TowerWorld.tsx` | The Tower backdrop, shinsu water, ripples, click shockwave, rising shinsu particles. |
 | `src/components/pose.ts` | Poses the skeleton in code (the model has no animations): stance, raised arm, breathing, head tracking. |
-| `src/components/StatsPanel.tsx` | The character sheet (right side), the Part 1 / Part 2 switch and the Positions tabs. |
+| `src/components/StatsPanel.tsx` | The character sheet (in the codex at the end of the strip), the Part 1 / Part 2 switch and the Positions tabs. |
 | `src/components/ShinsuControls.tsx` | The Baang / Myun / Soo sliders. |
-| `src/components/era.ts` | Blends the 3D scene between day (Part 1) and night (Part 2). |
+| `src/components/era.ts` | Compatibility wrapper: the old day/night `useEra` API on top of `mood.ts`. |
 | `src/components/SceneFallback.tsx` | What shows if WebGL isn't available or the 3D code fails to load. |
-| `src/lib/store.ts` | Tiny shared store: loading progress, era, shinsu controls, wave, pointer position. |
+| `src/lib/store.ts` | Tiny shared store: loading progress, era, shinsu controls, wave, pointer position, reader chapter/progress/mood and visible windows. |
 | `src/lib/model.ts` | Downloads the model with progress reporting. |
 | `src/assets/baam.glb` | The optimized model (882 KB). The untouched original is in `model-src/`. |
 
@@ -62,6 +68,17 @@ Quantization and WebP textures are read natively by three.js, so no extra decode
   ```python
   # pick the glyphs from @fontsource/noto-serif-kr's 900-weight chunks, subset, merge, save as woff2
   ```
+- **Lettering** (the reader strip): Shantell Sans in speech bubbles (`@fontsource-variable/shantell-sans`), Bangers for English SFX (`@fontsource/bangers`), and Black Han Sans for hangul SFX. All three are under the SIL Open Font License.
+- **Black Han Sans subset:** `src/assets/fonts/black-han-sans-sfx.woff2` (3.5 KB) holds only the hangul syllables the SFX panels use. Current glyph list: **쿠 웅 파 앗 쏴 아** (from 쿠웅 / KRRM, 파앗 / FWAP, 쏴아 / SHAAA). If you add an SFX with new syllables, regenerate it from the full `BlackHanSans-Regular.ttf` (google/fonts, `ofl/blackhansans`) with [subset-font](https://www.npmjs.com/package/subset-font) (HarfBuzz, no Python needed), passing every syllable in use:
+  ```js
+  // node subset.mjs  (run from a scratch folder with subset-font installed, not from this repo)
+  import { readFileSync, writeFileSync } from 'node:fs'
+  import subsetFont from 'subset-font'
+  const out = await subsetFont(readFileSync('BlackHanSans-Regular.ttf'), '쿠웅파앗쏴아', { targetFormat: 'woff2' })
+  writeFileSync('src/assets/fonts/black-han-sans-sfx.woff2', out)
+  ```
+  A syllable missing from the subset would fall back to the Noto Serif KR subset, then the system's Korean font, so `npm run check:content` rejects any SFX whose hangul isn't in the list (`SFX_HANGUL` in `scripts/check-content.mjs` and `src/content/types.ts`; update both when you regenerate). The story chapters (M3) use only 쿠웅, 파앗 and 쏴아, so the subset is unchanged.
+- **Moods:** each chapter has a palette (`cave`, `floor-2`, `tests`, `last-test`, `viole`, `workshop`, `hidden-floor`, `train`) set by `data-mood` on its section and, for the chapter being read, on `<html>`. `data-era` still drives the character file.
 - Sentence-case labels, thin rules instead of boxes, no glows on the page itself.
 
 ## How the scene is made
@@ -73,7 +90,8 @@ Quantization and WebP textures are read natively by three.js, so no extra decode
 
 ## Performance
 - The 3D code (~1.3 MB) loads as its own chunk; the text appears right away.
-- Rendering pauses when the scene is scrolled off screen.
+- The 3D stage is fixed behind the strip and only renders while a scene window is on screen (counted by ScrollTrigger in `src/lib/scroll.ts`).
+- GSAP + ScrollTrigger load as their own chunk after the first render.
 - Quality drops automatically (resolution, reflections, particles) on slow devices and small screens.
 
 ## After deploying

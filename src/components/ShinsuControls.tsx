@@ -4,7 +4,8 @@ import { releaseWave, setState, useStore } from '../lib/store'
 /*
  * The three measures of shinsu from the series, as live controls:
  *   Baang (방) how many units, Myun (면) their size, Soo (수) their density.
- * The 3D scene reads these values every frame (see Baang in Scene.tsx).
+ * The 3D scene uses these values while the shinsu lab is the shot (see ShotDirector and
+ * Baang in src/components/scene/).
  */
 type Key = 'baang' | 'myun' | 'soo'
 

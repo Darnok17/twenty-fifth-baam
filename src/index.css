@@ -4,12 +4,23 @@
 @import "@fontsource/ibm-plex-sans/latin-500.css";
 @import "@fontsource/ibm-plex-sans/latin-600.css";
 @import "@fontsource-variable/archivo/wdth.css";
+/* Lettering: Shantell Sans in bubbles, Bangers for English SFX (both OFL) */
+@import "@fontsource-variable/shantell-sans/wght.css";
+@import "@fontsource/bangers/latin-400.css";
 
 /* Korean display serif, subset to only the glyphs this page uses (see README) */
 @font-face {
   font-family: "Noto Serif KR Bam";
   src: url("./assets/fonts/noto-serif-kr-bam-900.woff2") format("woff2");
   font-weight: 900;
+  font-display: swap;
+}
+
+/* Black Han Sans for hangul SFX, subset to only the SFX syllables used (see README) */
+@font-face {
+  font-family: "Black Han Sans SFX";
+  src: url("./assets/fonts/black-han-sans-sfx.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -38,6 +49,10 @@
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-display: "Archivo Variable", "Arial Narrow", sans-serif;
   --font-kr: "Noto Serif KR Bam", serif;
+  --font-letter: "Shantell Sans Variable", "Comic Neue", system-ui, sans-serif;
+  --font-sfx: "Bangers", "Impact", sans-serif;
+  /* Falls back to the subset Noto Serif KR, then the system's Korean font */
+  --font-sfx-kr: "Black Han Sans SFX", "Noto Serif KR Bam", sans-serif;
   --color-ink: var(--bg);
   --color-paper: var(--fg);
   --color-muted: color-mix(in srgb, var(--fg) 58%, transparent);
@@ -113,3 +128,550 @@ body {
 .slider::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--fg); border: 0; }
 .slider:hover::-webkit-slider-thumb, .slider:focus-visible::-webkit-slider-thumb { transform: scale(1.25); background: var(--accent); }
 .slider:focus-visible { outline: none; }
+
+/* ==========================================================================
+ * Reader (M1): fixed 3D stage, webtoon strip, HUD
+ * ========================================================================== */
+
+/*
+ * Moods: one palette per arc (plan §1). <html data-mood> carries the mood of the chapter
+ * being read (the HUD and stage scrim use it); each chapter <section data-mood> sets its
+ * own, so panels keep their colors while two chapters share the screen.
+ * data-era still drives --bg / --fg (the character file and the 3D day/night).
+ *   --panel-bg / --panel-fg   paper and ink of text cells
+ *   --gutter                  default gutter color
+ *   --caption-*               narration boxes
+ *   --bubble-*                speech bubbles (shout uses --accent for its edge)
+ *   --sfx-*                   SFX lettering: fill, ink stroke, colored drop
+ *   --scrim                   dims the stage beside the strip on wide screens
+ * Each pair has been checked for at least 4.5:1 contrast for reading text.
+ */
+:root, [data-mood] {
+  --panel-bg: #0e0e0f;
+  --panel-fg: #ece6dc;
+  --gutter: #050506;
+  --mood-accent: #e5432d;
+  --caption-bg: #14181f;
+  --caption-fg: #ece6dc;
+  --caption-edge: #5ec8ff;
+  --bubble-bg: #fbf8f2;
+  --bubble-fg: #121316;
+  --bubble-edge: #121316;
+  --sfx-fill: #fbf8f2;
+  --sfx-stroke: #050506;
+  --sfx-drop: #e5432d;
+  --scrim: rgb(5 6 8 / 0.62);
+}
+/* Prologue: near-black, one warm point of light */
+[data-mood="cave"] {
+  --panel-bg: #08080a; --panel-fg: #e9e4da; --gutter: #000;
+  --mood-accent: #f2c36b;
+  --caption-bg: #0f0f12; --caption-fg: #e9e4da; --caption-edge: #f2c36b;
+  --sfx-fill: #f2c36b; --sfx-drop: #3a2a10;
+  --scrim: rgb(0 0 0 / 0.8);
+}
+/* Part 1 daylight: paper white, sky blue, crisp ink */
+[data-mood="floor-2"] {
+  --panel-bg: #f7f4ec; --panel-fg: #15171b; --gutter: #ffffff;
+  --mood-accent: #1f6fb0;
+  --caption-bg: #dcecf7; --caption-fg: #10151b; --caption-edge: #15171b;
+  --bubble-bg: #ffffff;
+  --sfx-fill: #ffffff; --sfx-drop: #2f8fd8;
+  --scrim: rgb(240 235 225 / 0.55);
+}
+/* Part 1 tests: warmer paper, cyan shinsu, vermilion action */
+[data-mood="tests"] {
+  --panel-bg: #f3ead9; --panel-fg: #1a1712; --gutter: #fffaf0;
+  --mood-accent: #c8361d;
+  --caption-bg: #fff7e6; --caption-fg: #1a1712; --caption-edge: #1a1712;
+  --bubble-bg: #ffffff;
+  --sfx-fill: #20b8d6; --sfx-drop: #e5432d;
+  --scrim: rgb(243 234 217 / 0.5);
+}
+/* The Last Test: desaturated blue-grey, sinking toward black */
+[data-mood="last-test"] {
+  --panel-bg: #c9ced6; --panel-fg: #101318; --gutter: #2a2f37;
+  --mood-accent: #44556b;
+  --caption-bg: #e3e6ea; --caption-fg: #101318; --caption-edge: #44556b;
+  --bubble-bg: #eef0f3;
+  --sfx-fill: #eef0f3; --sfx-drop: #44556b;
+  --scrim: rgb(20 24 30 / 0.7);
+}
+/* Part 2: ink black, cold blue, vermilion (the defaults above) */
+[data-mood="viole"] { }
+/* Night variants */
+[data-mood="workshop"] { --panel-bg: #0b1014; --caption-bg: #0f1a20; --caption-edge: #3fd6e0; --mood-accent: #3fd6e0; --sfx-drop: #3fd6e0; }
+[data-mood="hidden-floor"] { --panel-bg: #0f0b16; --caption-bg: #18122a; --caption-edge: #a57cff; --mood-accent: #a57cff; --sfx-drop: #a57cff; }
+[data-mood="train"] { --panel-bg: #110d09; --caption-bg: #1c140c; --caption-edge: #ff9a3c; --mood-accent: #ff9a3c; --sfx-drop: #ff9a3c; }
+
+/* Skip link: off screen until focused */
+.skip-link {
+  position: fixed; left: 12px; top: 10px; z-index: 60;
+  padding: 10px 14px; border-radius: 6px;
+  background: var(--fg); color: var(--bg);
+  font-size: 16px; font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* --- Stage: the fixed 3D layer behind the strip --- */
+.stage {
+  position: fixed; inset: 0; z-index: 0;
+  background: var(--scene-bg);
+  pointer-events: none;
+}
+/* Dims the stage beside the 720px column; the hole lets windows show it at full strength */
+.stage__scrim {
+  position: absolute; inset: 0;
+  background: var(--scrim);
+  transition: background-color 0.7s ease;
+  --hole: min(720px, 100vw);
+  mask-image: linear-gradient(to right, #000 calc(50% - var(--hole) / 2), transparent calc(50% - var(--hole) / 2), transparent calc(50% + var(--hole) / 2), #000 calc(50% + var(--hole) / 2));
+}
+
+/* --- Strip: the webtoon column --- */
+.reader { position: relative; min-height: 100%; }
+.strip {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 720px;
+  margin: 0 auto;
+  padding-top: var(--hud-h);
+  /* a hairline edge separates the column from the stage on wide screens */
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+}
+:root { --hud-h: 48px; }
+
+.chapter { color: var(--panel-fg); }
+.chapter__head {
+  background: var(--panel-bg);
+  padding: 56px 28px 28px;
+  border-bottom: 3px solid var(--panel-fg);
+}
+.chapter__kicker {
+  font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--mood-accent);
+}
+.chapter__title {
+  margin-top: 6px;
+  font-size: clamp(2.1rem, 7vw, 3.4rem); line-height: 0.95; text-transform: uppercase;
+  scroll-margin-top: calc(var(--hud-h) + 12px);
+}
+.chapter__title:focus { outline: none; }
+.chapter__title:focus-visible { outline: 2px solid var(--mood-accent); outline-offset: 6px; }
+
+/* A text cell: the paper a caption, bubble or SFX sits on */
+.cell {
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+  padding: 28px 28px;
+}
+@media (max-width: 480px) { .cell { padding: 22px 16px; } .chapter__head { padding: 44px 16px 22px; } }
+
+.gutter { background: var(--gutter); }
+.gutter[data-size="tight"] { height: 12px; }
+.gutter[data-size="normal"] { height: 72px; }
+.gutter[data-size="long"] { height: 45vh; }
+.gutter[data-tone="black"] { background: #050506; }
+.gutter[data-tone="white"] { background: #fbf8f2; }
+
+/* --- Narration box --- */
+.caption {
+  max-width: 34em;
+  background: var(--caption-bg); color: var(--caption-fg);
+  border: 2px solid var(--caption-edge);
+  box-shadow: 4px 4px 0 var(--caption-edge);
+  padding: 14px 18px;
+  font-size: 17px; line-height: 1.55;
+}
+
+/* --- Speech bubbles (see Bubble.tsx) --- */
+.bubble {
+  position: relative;
+  width: fit-content; max-width: min(28em, 84%);
+  margin: 4px 0 34px;
+  padding: 26px 34px;
+  color: var(--bubble-fg);
+}
+.bubble[data-side="right"] { margin-left: auto; }
+.bubble__shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bubble__shape path { fill: var(--bubble-bg); stroke: var(--bubble-edge); stroke-width: 2.5px; stroke-linejoin: round; }
+.bubble__tail { position: absolute; top: calc(100% - 16px); left: 26%; width: 40px; height: 44px; overflow: visible; }
+.bubble[data-side="right"] .bubble__tail { left: auto; right: 26%; transform: scaleX(-1); }
+.bubble__tail-back { fill: var(--bubble-bg); stroke: var(--bubble-edge); stroke-width: 2.5px; stroke-linejoin: round; }
+.bubble__tail-front { fill: var(--bubble-bg); }
+.bubble__tail circle { fill: var(--bubble-bg); stroke: var(--bubble-edge); stroke-width: 2px; }
+.bubble__text { position: relative; margin: 0; text-align: center; }
+.bubble__text p {
+  font-family: var(--font-letter);
+  font-size: 18px; line-height: 1.4; font-weight: 500;
+  text-wrap: balance;
+}
+.bubble[data-style="shout"] { padding: 40px 48px; }
+.bubble[data-style="shout"] .bubble__shape path { stroke: var(--mood-accent); stroke-width: 3px; }
+.bubble[data-style="shout"] .bubble__tail-back { stroke: var(--mood-accent); }
+.bubble[data-style="shout"] .bubble__text p { font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: 0.01em; }
+.bubble[data-style="whisper"] .bubble__shape path,
+.bubble[data-style="whisper"] .bubble__tail-back,
+.bubble[data-style="thought"] .bubble__shape path { stroke-dasharray: 6 5; }
+.bubble[data-style="whisper"] .bubble__text p { font-weight: 400; font-style: italic; }
+.bubble[data-style="thought"] .bubble__tail circle { stroke-dasharray: none; }
+
+/* --- SFX lettering: hangul layer behind, English in front --- */
+.cell--sfx { padding-block: 18px; overflow: hidden; }
+.sfx {
+  position: relative;
+  display: grid; place-items: center;
+  min-height: 9rem;
+  transform: rotate(-6deg) skewX(-8deg);
+  user-select: none;
+}
+.sfx > span { grid-area: 1 / 1; line-height: 0.9; paint-order: stroke fill; }
+.sfx__ko {
+  font-family: var(--font-sfx-kr);
+  font-size: clamp(5rem, 22vw, 9rem);
+  color: var(--sfx-drop);
+  -webkit-text-stroke: 6px var(--sfx-stroke);
+  opacity: 0.9;
+  transform: translate(-14%, -10%);
+}
+.sfx__en {
+  font-family: var(--font-sfx);
+  font-size: clamp(3rem, 12vw, 5.2rem);
+  letter-spacing: 0.04em;
+  color: var(--sfx-fill);
+  -webkit-text-stroke: 5px var(--sfx-stroke);
+  text-shadow: 5px 5px 0 var(--sfx-drop);
+  transform: translate(12%, 18%);
+}
+/* Scale-pop on enter (Sfx.tsx sets data-pop; never applied with reduced motion) */
+@keyframes sfx-pop {
+  0% { opacity: 0; transform: rotate(-14deg) skewX(-8deg) scale(0.4); }
+  60% { opacity: 1; transform: rotate(-4deg) skewX(-8deg) scale(1.12); }
+  100% { opacity: 1; transform: rotate(-6deg) skewX(-8deg) scale(1); }
+}
+.sfx[data-pop="wait"] { opacity: 0; transform: rotate(-14deg) skewX(-8deg) scale(0.4); }
+.sfx[data-pop="in"] { animation: sfx-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+
+/* --- Scene windows: transparent cut-outs onto the stage --- */
+.scene-window {
+  position: relative;
+  height: min(70vh, 640px);
+  pointer-events: none;
+  /* ink frame, like a panel border, drawn inside so it never covers the gutter */
+  box-shadow: inset 0 0 0 3px var(--panel-fg);
+}
+.scene-window[data-size="tall"] { height: 90vh; }
+.scene-window[data-size="full"] { height: calc(100svh - var(--hud-h)); box-shadow: none; }
+.scene-window > * { pointer-events: auto; }
+.scene-window > .sr-only { pointer-events: none; }
+/* Interactive windows (the shinsu lab) take pointer and keyboard input; touch keeps
+ * vertical scrolling, so only sideways swipes turn the view */
+.scene-window[data-interactive] { pointer-events: auto; touch-action: pan-y; cursor: grab; }
+.scene-window[data-interactive]:active { cursor: grabbing; }
+.scene-window[data-interactive]:focus-visible { outline: 3px solid var(--mood-accent); outline-offset: -3px; }
+.scene-window__hint {
+  position: absolute; top: 12px; right: 12px; left: auto;
+  max-width: min(22em, calc(100% - 24px));
+  padding: 6px 10px;
+  font-size: 16px; line-height: 1.45;
+  background: color-mix(in srgb, var(--panel-bg) 82%, transparent);
+  color: var(--panel-fg);
+  border-left: 3px solid var(--mood-accent);
+  pointer-events: none;
+}
+
+/* Cover: the title drops over the night stage */
+.cover { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 28px 28px; }
+.cover__title { color: #f4efe6; text-shadow: 0 2px 24px rgb(0 0 0 / 0.6); pointer-events: none; }
+.cover__ko { font-size: clamp(1.4rem, 5vw, 2rem); color: #e5432d; }
+.cover__en { margin-top: 4px; font-size: clamp(3rem, 13vw, 6rem); line-height: 0.88; }
+.cover__en:focus { outline: none; }
+.cover__scope { margin-top: 14px; font-size: 17px; max-width: 30em; }
+.cover__cue { margin-top: 28px; font-size: 16px; color: rgb(244 239 230 / 0.75); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes cue { 50% { transform: translateY(5px); } }
+  .cover__cue { animation: cue 2.4s ease-in-out infinite; }
+}
+
+/* Codex: the character file sits on the era page colors it was designed for */
+.cell--codex { background: var(--bg); color: var(--fg); padding-block: 40px 48px; }
+@media (min-width: 640px) { .cell--codex { padding-inline: 44px; } }
+.lab { display: flex; align-items: flex-end; padding: 20px; }
+.lab__controls { width: 100%; }
+.lab__note { background: var(--panel-bg); padding: 12px 16px; font-size: 16px; }
+
+.credits { font-size: 14px; line-height: 1.6; color: color-mix(in srgb, var(--panel-fg) 70%, transparent); border-top: 1px solid color-mix(in srgb, var(--panel-fg) 15%, transparent); }
+.credits a { color: var(--panel-fg); text-decoration: underline; text-underline-offset: 2px; }
+
+/* --- HUD --- */
+.hud { position: fixed; inset: 0 0 auto; z-index: 50; }
+.hud-progress { background: var(--mood-accent); }
+.hud__bar {
+  height: var(--hud-h);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 16px;
+  background: color-mix(in srgb, var(--panel-bg) 86%, transparent);
+  color: var(--panel-fg);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--panel-fg) 14%, transparent);
+}
+.hud__brand { font-size: 16px; color: var(--mood-accent); }
+.hud__chapter { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-btn {
+  font-size: 16px; font-weight: 600;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  color: inherit;
+}
+.hud-btn:hover { border-color: var(--mood-accent); }
+.hud-btn:focus-visible, .drawer__item:focus-visible { outline: 2px solid var(--mood-accent); outline-offset: 2px; }
+
+/* Episode list drawer (native modal <dialog>) */
+.drawer {
+  margin: 0 0 0 auto; padding: 0;
+  width: min(380px, 100vw); height: 100%; max-height: none;
+  background: var(--panel-bg); color: var(--panel-fg);
+  border: 0; border-left: 3px solid var(--panel-fg);
+}
+.drawer::backdrop { background: rgb(0 0 0 / 0.55); }
+.drawer__panel { padding: 20px 20px 32px; }
+.drawer__item {
+  display: flex; align-items: baseline; gap: 14px;
+  padding: 14px 4px;
+  border-top: 1px solid color-mix(in srgb, var(--panel-fg) 15%, transparent);
+  font-size: 17px;
+}
+.drawer__item:hover { color: var(--mood-accent); }
+.drawer__item[aria-current] { color: var(--mood-accent); font-weight: 600; }
+.drawer__kicker { flex: none; width: 4.5em; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes drawer-in { from { transform: translateX(100%); } }
+  .drawer[open] { animation: drawer-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+}
+
+/* Reduced motion: no SFX pop, no smooth scrolling, no cue bounce */
+@media (prefers-reduced-motion: reduce) {
+  .sfx[data-pop] { opacity: 1; animation: none; transform: rotate(-6deg) skewX(-8deg); }
+  html { scroll-behavior: auto; }
+}
+
+/* ==========================================================================
+ * Story chapters (M3): title drop, contents, hold-to-open door, spoiler veil,
+ * pacing per part, the Gap's fade
+ * ========================================================================== */
+
+/* Title drop: each letter falls into place once (reduced motion: no animation) */
+.cover__word { display: inline-block; white-space: nowrap; }
+.cover__letter { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes letter-drop {
+    from { opacity: 0; transform: translateY(-0.6em) rotate(-8deg); }
+    to { opacity: 1; transform: none; }
+  }
+  .cover__letter { animation: letter-drop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+}
+
+/* Cover contents: the chapter list, straight from chapters.json */
+.cover-toc { padding-block: 36px 40px; }
+.cover-toc__title { font-size: 1.6rem; line-height: 1; color: var(--panel-fg); }
+.cover-toc__list { margin-top: 14px; display: flex; flex-direction: column; }
+.cover-toc__item {
+  display: flex; align-items: baseline; gap: 14px;
+  padding: 12px 2px;
+  border-top: 1px solid color-mix(in srgb, var(--panel-fg) 15%, transparent);
+  font-size: 17px; color: var(--panel-fg);
+}
+.cover-toc__item:hover { color: var(--mood-accent); }
+.cover-toc__item:focus-visible { outline: 2px solid var(--mood-accent); outline-offset: 2px; }
+.cover-toc__kicker { flex: none; width: 4.5em; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.cover-toc__note { margin-top: 18px; font-size: 16px; line-height: 1.5; color: color-mix(in srgb, var(--panel-fg) 75%, transparent); }
+
+/* Episode list groups (Prologue, Part 1, ...) */
+.drawer__group + .drawer__group { margin-top: 18px; }
+.drawer__group-title { font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mood-accent); padding: 4px 4px 8px; }
+
+/* Pacing per part: the Last Test reads slower, with wider gutters between beats */
+.chapter[data-part="last-test"] .gutter[data-size="normal"] { height: 120px; }
+.chapter[data-part="last-test"] .gutter[data-size="long"] { height: 70vh; }
+.chapter[data-part="last-test"] .cell { padding-block: 44px; }
+.chapter[data-part="gap"] .cell { background: #050506; }
+.chapter[data-part="gap"] .chapter__head { background: #050506; }
+
+/* Caption fade (enter="fade"); set only when motion is allowed, see Caption.tsx */
+.caption[data-enter="wait"] { opacity: 0; }
+.caption[data-enter="in"] { opacity: 1; transition: opacity 1.6s ease 0.1s; }
+
+/* Scene windows declared tall in chapters.json */
+.scene-window[data-size="tall"] { height: min(90vh, 860px); }
+
+/* --- Hold to open the door (prologue). M4 dresses this up. --- */
+.hold-door { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-block: 48px; text-align: center; }
+.hold-door__btn {
+  --hold: 0;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 20px 28px 22px;
+  border: 2px solid var(--mood-accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--panel-fg);
+  font-size: 18px; font-weight: 600;
+  cursor: pointer;
+  touch-action: none; /* a held touch must not turn into a scroll or a long-press menu */
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+.hold-door__btn:focus-visible { outline: 3px solid var(--mood-accent); outline-offset: 4px; }
+.hold-door__frame {
+  position: relative;
+  width: 84px; height: 128px;
+  border: 2px solid color-mix(in srgb, var(--mood-accent) 70%, transparent);
+  border-radius: 42px 42px 2px 2px;
+  overflow: hidden;
+  background: #000;
+}
+/* Light pours through the door as it opens: a warm column that widens with --hold */
+.hold-door__light {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, #fff6dc 0%, var(--mood-accent) 45%, transparent 75%);
+  transform-origin: 50% 100%;
+  transform: scaleX(calc(0.04 + var(--hold) * 0.96));
+  opacity: calc(0.25 + var(--hold) * 0.75);
+}
+.hold-door__meter { width: 160px; height: 4px; background: color-mix(in srgb, var(--panel-fg) 20%, transparent); border-radius: 2px; overflow: hidden; }
+.hold-door__fill { display: block; height: 100%; background: var(--mood-accent); transform-origin: left; transform: scaleX(var(--hold)); }
+.hold-door__hint { font-size: 16px; line-height: 1.45; color: color-mix(in srgb, var(--panel-fg) 78%, transparent); max-width: 26em; }
+.hold-door[data-open] .hold-door__btn { cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes door-glow { 50% { box-shadow: 0 0 36px 4px color-mix(in srgb, var(--mood-accent) 55%, transparent); } }
+  .hold-door[data-open] .hold-door__frame { animation: door-glow 2.8s ease-in-out infinite; }
+}
+
+/* --- Spoiler veil --- */
+.veil { position: relative; }
+.veil__card {
+  position: absolute; inset: 0; z-index: 2;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--panel-fg) 6%, transparent) 14px 15px),
+    var(--panel-bg);
+  border-block: 3px solid var(--panel-fg);
+}
+/* The message stays in view while the reader scrolls through the covered stretch */
+.veil__sticky {
+  position: sticky; top: calc(var(--hud-h) + 16px);
+  margin: 0 auto; padding: 40px 28px;
+  max-width: 34em;
+  color: var(--panel-fg);
+}
+.veil__title { font-family: var(--font-display); font-variation-settings: "wdth" 62; font-weight: 800; font-size: 1.8rem; line-height: 1; text-transform: uppercase; }
+.veil__text { margin-top: 12px; font-size: 17px; line-height: 1.5; }
+.veil__actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
+.veil__btn {
+  font-size: 16px; font-weight: 600;
+  padding: 10px 18px; border-radius: 999px;
+  background: var(--panel-fg); color: var(--panel-bg);
+  border: 2px solid var(--panel-fg);
+  cursor: pointer;
+}
+.veil__btn--quiet { background: transparent; color: var(--panel-fg); }
+.veil__btn:focus-visible { outline: 3px solid var(--mood-accent); outline-offset: 3px; }
+.veil__content:focus { outline: none; }
+/* While covered, the windows underneath mustn't show the stage through the card */
+.veil:not([data-shown]) .veil__content { visibility: hidden; }
+@media (max-width: 480px) { .veil__sticky { padding: 32px 16px; } }
+
+/* HUD spoiler switch: a dot that lights when spoilers are shown */
+.hud-toggle { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.hud-toggle__dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; }
+.hud-toggle[aria-pressed="true"] .hud-toggle__dot { background: var(--mood-accent); border-color: var(--mood-accent); }
+.hud-toggle__short { display: none; }
+@media (max-width: 480px) {
+  .hud-toggle__long { display: none; }
+  .hud-toggle__short { display: inline; }
+  .hud__bar { gap: 10px; padding: 0 12px; }
+  .hud-btn { padding: 6px 10px; }
+}
+
+/* Shot system debug overlay (dev only, ?debug=shots) */
+.shot-debug {
+  position: fixed; right: 8px; bottom: 8px; z-index: 60;
+  padding: 8px 10px; border-radius: 6px;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: rgb(0 0 0 / 0.78); color: #e8f4ff;
+  pointer-events: none;
+}
+.shot-debug b { color: #7fd3ff; font-weight: 600; }
+
+/* ==========================================================================
+ * Set pieces and FX (M4): speed lines, halftone, impact shake, the door's
+ * KRRM waiting for the door, the page tear
+ * ========================================================================== */
+
+/* Impact windows: speed lines and halftone over the stage, faded by --impact (fx/impact.ts) */
+.scene-window[data-impact] { --impact: 0; overflow: hidden; }
+.scene-window > .fx-speedlines,
+.scene-window > .fx-halftone { pointer-events: none; }
+.fx-speedlines {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  color: color-mix(in srgb, var(--panel-fg) 78%, transparent);
+  opacity: calc(var(--impact, 1) * 0.7);
+  transform-origin: 50% 50%;
+}
+.fx-speedlines path { fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes speed-drift { from { transform: scale(1); } to { transform: scale(1.07) rotate(0.8deg); } }
+  .fx-speedlines { animation: speed-drift 1.6s ease-in-out infinite alternate; }
+}
+
+.fx-halftone {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle at center, var(--halftone-ink, var(--panel-fg)) 0 32%, transparent 36%);
+  background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 38%, #000 100%);
+  mask-image: radial-gradient(ellipse at center, transparent 38%, #000 100%);
+  opacity: calc(var(--impact, 1) * 0.42);
+  pointer-events: none;
+}
+/* SFX panels: a light, fixed screen from one corner, behind the lettering */
+.cell--sfx { position: relative; }
+.cell--sfx > .sfx { z-index: 1; }
+.fx-halftone[data-variant="sfx"] {
+  --halftone-ink: var(--sfx-drop);
+  background-size: 9px 9px;
+  -webkit-mask-image: radial-gradient(ellipse at 85% 85%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 85% 85%, #000 0%, transparent 70%);
+  opacity: 0.32;
+}
+
+/* The small shake an SFX panel gives on impact (Sfx.tsx sets data-shake; never with reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes panel-shake {
+    0%, 100% { transform: none; }
+    20% { transform: translate(-3px, 1px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, 2px); }
+    80% { transform: translate(1px, -1px); }
+  }
+  .cell--sfx[data-shake="in"] { animation: panel-shake 0.38s linear 0.12s both; }
+}
+
+/* The door's KRRM keeps its space but stays hidden until the door opens */
+.cell--sfx[data-waiting] > * { visibility: hidden; }
+
+/* The page tear (fx/PageTear.tsx): the sheet's torn edge climbs the page and a strip falls away, both by --tear */
+.gutter--tear { position: relative; height: min(95vh, 900px); background: #050506; overflow: hidden; }
+.fx-tear { --tear: 0; position: absolute; inset: 0; }
+.fx-tear svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.fx-tear__paper { fill: var(--panel-bg); }
+.fx-tear__fiber {
+  fill: none;
+  stroke: color-mix(in srgb, var(--panel-bg) 45%, #ffffff);
+  stroke-width: 2.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+.fx-tear__sheet, .fx-tear__strip { transform-box: view-box; }
+.fx-tear__sheet { transform: translateY(calc(var(--tear) * -82%)); }
+.fx-tear__strip {
+  transform-origin: 30% 80%;
+  transform: translateY(calc(var(--tear) * 40%)) rotate(calc(var(--tear) * 9deg));
+  opacity: calc(1 - var(--tear) * 1.4);
+}

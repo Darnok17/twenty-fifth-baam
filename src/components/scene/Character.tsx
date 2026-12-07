@@ -1,24 +1,22 @@
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import {
-  ContactShadows,
-  Environment,
-  Lightformer,
-  MeshDistortMaterial,
-  OrbitControls,
-  PerformanceMonitor,
-  useAnimations,
-} from '@react-three/drei'
-import { Bloom, EffectComposer, Noise, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
-import { ToneMappingMode } from 'postprocessing'
+import { Component, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { MeshDistortMaterial, useAnimations } from '@react-three/drei'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { suspend } from 'suspend-react'
-import { fetchModel } from '../lib/model'
-import { getState, pointer, prefersReducedMotion, releaseWave, setState, useStore, waveStrength } from '../lib/store'
-import { createPowerPose } from './pose'
-import { EraController, mix, mixColor, useEra } from './era'
-import { RisingShinsu, Shockwave, ShinsuRipples, ShinsuWater, TowerBackdrop } from './TowerWorld'
+import { fetchModel } from '../../lib/model'
+import { flashStrength, getState, pointer, prefersReducedMotion, setState, waveStrength } from '../../lib/store'
+import { shinsuLive } from '../../lib/shots'
+import { createPowerPose } from '../pose'
+import { useMood } from '../mood'
+
+/*
+ * The character: the rigged model with its procedural pose, the anime-style outline, the
+ * shinsu orb in his raised hand, and the glow card behind him. Moved out of Scene.tsx for
+ * the shot system; the logic is unchanged except that colors follow the mood palette, the
+ * shinsu values come from the current shot (or the lab sliders), and the head only follows
+ * the pointer while the reader is in the shinsu lab.
+ */
 
 /* ---------- Model loading ----------
  * The bytes come from fetchModel (src/lib/model.ts), which starts downloading as soon as
@@ -35,10 +33,10 @@ async function loadModel(url: string) {
   return loader.parseAsync(buffer, '')
 }
 
-type ModelConfig = { url: string; scale: number }
+export type ModelConfig = { url: string; scale: number }
 
 /* ---------- If the model fails to load, show the placeholder instead of crashing ---------- */
-class ModelErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+export class ModelErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
@@ -118,7 +116,7 @@ function addOutlines(root: THREE.Object3D) {
 }
 
 /* ---------- The real model (used once model.url is set) ---------- */
-function CharacterModel({ url, scale }: { url: string; scale: number }) {
+export function CharacterModel({ url, scale }: { url: string; scale: number }) {
   const { scene, animations } = suspend(() => loadModel(url), [url])
   const group = useRef<THREE.Group>(null)
   const { actions } = useAnimations(animations, group)
@@ -166,7 +164,7 @@ function CharacterModel({ url, scale }: { url: string; scale: number }) {
   )
   const orb = useRef<THREE.Group>(null)
   useEffect(() => setState({ modelReady: true }), [])
-  useEra((t) => mixColor(outlineMaterial.color, '#1b2129', '#54829e', t))
+  useMood((p) => outlineMaterial.color.copy(p.outline))
 
   const facing = useMemo(() => new THREE.Quaternion(), [])
   const look = useRef({ x: 0, y: 0 })
@@ -179,10 +177,12 @@ function CharacterModel({ url, scale }: { url: string; scale: number }) {
       facing.setFromEuler(group.current.rotation)
     }
     if (!pose) return
-    // Ease toward the cursor so the head turns smoothly instead of snapping
+    // Ease toward the cursor so the head turns smoothly instead of snapping. He only follows
+    // the pointer inside the shinsu lab; elsewhere he looks ahead.
     const l = look.current
-    l.x += (pointer.x - l.x) * 0.05
-    l.y += (pointer.y - l.y) * 0.05
+    const engaged = getState().labEngaged
+    l.x += ((engaged ? pointer.x : 0) - l.x) * 0.05
+    l.y += ((engaged ? pointer.y : 0) - l.y) * 0.05
     pose.update(t, facing, l)
     // The orb lives in the scene root, so world position = its position
     orb.current?.position.copy(pose.hand)
@@ -217,16 +217,16 @@ function Baang({ index, parentRef }: { index: number; parentRef: React.RefObject
 
   useFrame(({ clock }, dt) => {
     if (!group.current || !parentRef.current) return
-    const { baang, myun, soo } = getState()
+    const { baang, myun, soo } = shinsuLive
     const t = clock.elapsedTime
     const w = waveStrength(1.1)
 
-    const on = index < baang ? 1 : 0
+    const on = index < Math.round(baang) ? 1 : 0
     shown.current += (on - shown.current) * Math.min(1, dt * 6)
     group.current.visible = shown.current > 0.01
 
     // Orbit: a single Baang rests in the palm; more spread into a ring around it
-    const n = Math.max(1, baang)
+    const n = Math.max(1, Math.round(baang))
     const ring = n === 1 ? 0 : 0.16 + myun * 0.14
     const a = (index / n) * Math.PI * 2 + t * 0.9
     const out = ring * (1 + w * 2.2) // a released wave throws them outward
@@ -277,8 +277,9 @@ function ShinsuOrb({ ref }: { ref: React.RefObject<THREE.Group | null> }) {
   const burst = useRef<THREE.Mesh>(null)
   useFrame(({ camera }) => {
     const w = waveStrength(1)
-    const { soo, baang } = getState()
-    if (light.current) light.current.intensity = 1.5 + soo * 3 + baang * 0.4 + w * 30
+    const { soo, baang } = shinsuLive
+    // The light spike is the flash part of a wave: rate-capped, and off with reduced motion
+    if (light.current) light.current.intensity = 1.5 + soo * 3 + baang * 0.4 + flashStrength(1) * 30
     // A ring of light expanding outward when a wave is released, always facing the camera
     const age = 1 - Math.sqrt(w)
     if (burst.current) {
@@ -304,7 +305,7 @@ function ShinsuOrb({ ref }: { ref: React.RefObject<THREE.Group | null> }) {
 }
 
 /* ---------- Soft glow card behind the character so the dark coat reads ---------- */
-function BackGlow() {
+export function BackGlow() {
   const texture = useMemo(() => {
     const c = document.createElement('canvas')
     c.width = c.height = 256
@@ -318,172 +319,13 @@ function BackGlow() {
     return new THREE.CanvasTexture(c)
   }, [])
   const mat = useRef<THREE.MeshBasicMaterial>(null)
-  useEra((t) => {
-    if (mat.current) mat.current.opacity = mix(0.25, 1, t)
+  useMood((p) => {
+    if (mat.current) mat.current.opacity = p.backGlow
   })
   return (
     <mesh position={[0, 0.2, -1.6]}>
       <planeGeometry args={[4.2, 4.2]} />
       <meshBasicMaterial ref={mat} map={texture} transparent depthWrite={false} toneMapped={false} />
     </mesh>
-  )
-}
-
-/* ---------- Camera: frames the model for the screen shape, and sweeps in after the intro ----------
- * Starts a little higher and further back, then eases in once the model has loaded.
- * The orbit controls are switched off during the sweep so they don't fight it. */
-const ease = (t: number) => 1 - Math.pow(1 - t, 3)
-
-function CameraRig({ onSettled }: { onSettled: () => void }) {
-  const { camera, size } = useThree()
-  const ready = useStore((s) => s.modelReady)
-  const sweep = useRef({ t: prefersReducedMotion ? 1 : 0, settled: false })
-  const target = useMemo(() => {
-    const aspect = size.width / size.height
-    const z = aspect < 0.8 ? 8.6 : aspect < 1.1 ? 7.8 : 6.6
-    return new THREE.Vector3(0, 0.5, z)
-  }, [size])
-  const start = useMemo(() => target.clone().add(new THREE.Vector3(0, 1.2, 3.2)), [target])
-
-  // On resize after the sweep, snap to the new framing
-  useEffect(() => {
-    if (sweep.current.settled) camera.position.copy(target)
-  }, [camera, target])
-
-  useFrame((_, dt) => {
-    const s = sweep.current
-    if (s.settled) return
-    if (ready) s.t = Math.min(1, s.t + dt / 2.2)
-    camera.position.lerpVectors(start, target, ease(s.t))
-    camera.lookAt(0, 0.2, 0)
-    if (s.t >= 1) {
-      s.settled = true
-      onSettled()
-    }
-  })
-  return null
-}
-
-/* ---------- Light and vignette that follow the day/night blend ---------- */
-function EraLights() {
-  const ambient = useRef<THREE.AmbientLight>(null)
-  useEra((t) => {
-    if (ambient.current) {
-      ambient.current.intensity = mix(1.3, 0.15, t)
-      mixColor(ambient.current.color, '#eaf3ff', '#ffffff', t)
-    }
-  })
-  return <ambientLight ref={ambient} intensity={0.15} />
-}
-
-function EraVignette() {
-  const v = useRef<{ darkness: number }>(null)
-  useEra((t) => {
-    if (v.current) v.current.darkness = mix(0.28, 0.75, t)
-  })
-  return <Vignette ref={v as never} offset={0.25} darkness={0.75} />
-}
-
-/* ---------- Bloom that flashes brighter when a wave is released ---------- */
-function WaveBloom() {
-  const bloom = useRef<{ intensity: number }>(null)
-  useFrame(() => {
-    if (bloom.current) bloom.current.intensity = 0.75 + waveStrength(0.7) * 1.1
-  })
-  return <Bloom ref={bloom as never} mipmapBlur intensity={0.75} luminanceThreshold={1} luminanceSmoothing={0.2} />
-}
-
-export default function Scene({ model }: { model: ModelConfig }) {
-  const [controlsOn, setControlsOn] = useState(false)
-  // A click releases a shinsu wave; a drag (looking around) doesn't
-  const down = useRef<{ x: number; y: number } | null>(null)
-
-  // Quality: start lower on small screens; drop further if the frame rate struggles
-  const [quality, setQuality] = useState<'high' | 'low'>(() =>
-    typeof window !== 'undefined' && window.innerWidth < 700 ? 'low' : 'high',
-  )
-  const dpr: [number, number] = quality === 'high' ? [1, 2] : [1, 1.25]
-
-  // Stop rendering entirely while the scene is scrolled off screen (saves battery on phones)
-  const wrap = useRef<HTMLDivElement>(null)
-  const [onScreen, setOnScreen] = useState(true)
-  useEffect(() => {
-    if (!wrap.current) return
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.01 })
-    io.observe(wrap.current)
-    return () => io.disconnect()
-  }, [])
-
-  return (
-    <div ref={wrap} className="h-full w-full">
-    <Canvas
-      frameloop={onScreen ? 'always' : 'never'}
-      onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY } }}
-      onPointerUp={(e) => {
-        const d = down.current
-        if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) releaseWave()
-        down.current = null
-      }}
-      shadows
-      dpr={dpr}
-      camera={{ position: [0, 1.7, 9.8], fov: 32 }}
-      gl={{ antialias: false, powerPreference: 'high-performance' }}
-    >
-      <color attach="background" args={[getState().era === 'p2' ? '#0a0d12' : '#a9c7dc']} />
-      <fog attach="fog" args={[getState().era === 'p2' ? '#0a0d12' : '#a9c7dc', 10, 70]} />
-
-      {/* Lighting: a soft key from the front-left, a cool blue rim from behind */}
-      <EraController />
-      <EraLights />
-      <spotLight position={[3, 5, 4]} angle={0.4} penumbra={1} intensity={60} castShadow color="#fff1d6" />
-      <spotLight position={[-4, 3, -4]} angle={0.5} penumbra={1} intensity={80} color="#5ec8ff" />
-      <pointLight position={[0, -0.6, 1.5]} intensity={1.2} color="#e3b866" />
-
-      {/* Studio-style reflections built from light panels (no HDRI download needed) */}
-      <Environment resolution={256}>
-        <Lightformer intensity={2} position={[0, 4, -6]} scale={[10, 2, 1]} color="#5ec8ff" />
-        <Lightformer intensity={1.5} position={[-5, 1, 0]} rotation-y={Math.PI / 2} scale={[8, 1, 1]} />
-        <Lightformer intensity={1.2} position={[5, 1, 2]} rotation-y={-Math.PI / 2} scale={[8, 1, 1]} color="#e3b866" />
-      </Environment>
-
-      <ModelErrorBoundary fallback={null}>
-        <Suspense fallback={null}>
-          <CharacterModel url={model.url} scale={model.scale} />
-        </Suspense>
-      </ModelErrorBoundary>
-
-      <CameraRig onSettled={() => setControlsOn(true)} />
-      <TowerBackdrop />
-      <BackGlow />
-      <PerformanceMonitor onDecline={() => setQuality('low')} />
-      <ShinsuWater resolution={quality === 'high' ? 512 : 256} />
-      {!prefersReducedMotion && <ShinsuRipples />}
-      <Shockwave />
-      <RisingShinsu count={quality === 'high' ? 70 : 40} />
-      <ContactShadows position={[0, -1.149, 0]} opacity={0.7} scale={4} blur={2.4} far={2} />
-
-      <OrbitControls
-        enabled={controlsOn}
-        target={[0, 0.2, 0]}
-        enablePan={false}
-        minDistance={3.5}
-        maxDistance={11}
-        minPolarAngle={Math.PI / 3.2}
-        maxPolarAngle={Math.PI / 1.95}
-        minAzimuthAngle={-0.6}
-        maxAzimuthAngle={0.6}
-        enableDamping
-      />
-
-      {/* Post-processing: this is where the "cinematic" look comes from */}
-      <EffectComposer multisampling={0}>
-        <WaveBloom />
-        <EraVignette />
-        <Noise opacity={0.018} />
-        <ToneMapping mode={ToneMappingMode.AGX} />
-        <SMAA />
-      </EffectComposer>
-    </Canvas>
-    </div>
   )
 }

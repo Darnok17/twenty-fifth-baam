@@ -1,4 +1,226 @@
 {
   "version": 1,
-  "chapters": []
+  "chapters": [
+    {
+      "id": "prologue",
+      "title": "Prologue: the cave",
+      "part": "prologue",
+      "mood": "cave",
+      "episodes": [1, 1],
+      "verified": true,
+      "season": 1,
+      "note": "Cave, Rachel's light and the opened door are episode 1 (ledger: verified). All dialogue is original paraphrase.",
+      "shot": { "camera": { "pos": [0.35, 0.55, 4.4], "target": [0, 0.6, 0], "fov": 30 }, "mood": "cave", "shinsu": { "baang": 1, "myun": 0.15, "soo": 0.3 }, "fx": { "ripples": false, "particles": false } },
+      "panels": [
+        { "kind": "gutter", "size": "long", "tone": "black" },
+        { "kind": "narration", "text": "Dark. No sky, no door, no one. Just a boy in a cave, and nothing to measure time by.", "episodes": [1, 1], "verified": true, "season": 1 },
+        { "kind": "gutter", "size": "normal" },
+        { "kind": "narration", "text": "Then, one day, a light.", "episodes": [1, 1], "verified": true, "season": 1 },
+        {
+          "kind": "window",
+          "alt": "Darkness, and a single warm point of light hanging in it. A silhouette stands where the light is; no face is shown.",
+          "shot": { "camera": { "pos": [-1.2, 1.35, 3.3], "target": [0, 0.8, 0], "fov": 28 }, "mood": "cave", "shinsu": { "baang": 1, "myun": 0.12, "soo": 0.95 }, "fx": { "ripples": false, "particles": true } },
+          "episodes": [1, 1], "verified": true, "season": 1
+        },
+        { "kind": "narration", "text": "Her name was Rachel. She was the first person he had ever met.", "episodes": [1, 1], "verified": true, "season": 1 },
+        { "kind": "gutter", "size": "tight" },
+        { "kind": "bubble", "speaker": "rachel", "style": "speech", "text": "I'm only passing through. I'm going up the Tower.", "episodes": [1, 1], "verified": true, "season": 1 },
+        { "kind": "bubble", "speaker": "baam", "style": "speech", "text": "Up? What's up there?", "episodes": [1, 1], "verified": true, "season": 1 },
+        { "kind": "bubble", "speaker": "rachel", "style": "whisper", "text": "Stars. Real ones. I want to see them for myself.", "episodes": null, "verified": false, "season": 1, "note": "Rachel's wish to see the stars: early Season 1; which episode first states it is unverified." },
+        { "kind": "gutter", "size": "normal" },
+        { "kind": "narration", "text": "She went to climb it. She did not take him along.", "episodes": [1, 1], "verified": true, "season": 1 },
+        { "kind": "bubble", "speaker": "baam", "style": "thought", "text": "Then I'll follow her. However far up it goes.", "episodes": [1, 1], "verified": true, "season": 1 },
+        { "kind": "gutter", "size": "long", "tone": "black" },
+        { "kind": "narration", "text": "Nobody chose him. He found the door and opened it himself.", "episodes": [1, 1], "verified": true, "season": 1 },
+        { "kind": "interactive", "action": "hold-door", "label": "Press and hold to open the door" },
+        { "kind": "sfx", "ko": "쿠웅", "en": "KRRM", "after": "door-open" },
+        {
+          "kind": "window",
+          "size": "tall",
+          "alt": "A door of light standing on a dark sea of shinsu. Beyond it, far off, the Tower.",
+          "shot": { "camera": { "pos": [0, 0.35, 9.5], "target": [0, 1.4, -12], "fov": 38 }, "mood": "cave", "setPiece": "door", "shinsu": { "baang": 1, "myun": 0.3, "soo": 0.7 }, "fx": { "ripples": true, "particles": true } },
+          "episodes": [1, 1], "verified": true, "season": 1
+        },
+        { "kind": "narration", "text": "People who enter the Tower that way have a name. Irregulars.", "episodes": [1, 1], "verified": true, "season": 1 }
+      ]
+    },
+    {
+      "id": "irregular",
+      "title": "Part 1: The Irregular",
+      "part": "p1",
+      "mood": "floor-2",
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "Season 1: arrival, the early tests, meeting Khun and Rak. Episode ranges unverified.",
+      "shot": { "camera": { "pos": [-2.2, 0.4, 7.2], "target": [0, 5, -40], "fov": 40 }, "mood": "floor-2", "shinsu": { "baang": 1, "myun": 0.3, "soo": 0.45 }, "fx": { "ripples": true, "particles": true } },
+      "panels": [
+        { "kind": "narration", "text": "Daylight, for the first time. Water to the horizon, and the Tower rising out of it.", "episodes": null, "verified": false, "season": 1 },
+        {
+          "kind": "window",
+          "alt": "Bright daylight. A small figure on calm water looks up at the Tower climbing into the clouds.",
+          "shot": { "camera": { "pos": [-1.4, -0.4, 7.6], "target": [0.7, 2.4, -8], "fov": 40 }, "mood": "floor-2", "fx": { "ripples": true, "particles": true } },
+          "episodes": null, "verified": false, "season": 1
+        },
+        { "kind": "narration", "text": "Everyone else here was chosen and invited. He just walked in. The Tower runs on tests, and it starts testing him at once.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "normal" },
+        { "kind": "narration", "text": "On the Second Floor he falls in with two very different people.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "bubble", "speaker": "khun", "style": "speech", "text": "You're either very honest or very bad at lying. Either way, I could use you.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "narration", "text": "Khun: a quick, cold strategist who trusts no one, until he starts to trust Baam.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "tight" },
+        { "kind": "bubble", "speaker": "rak", "style": "shout", "text": "Out of my way, turtles! The top is mine!", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "narration", "text": "Rak: a towering warrior with a spear, who calls everyone smaller than him a turtle.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "tight" },
+        { "kind": "bubble", "speaker": "baam", "style": "speech", "text": "Could we… climb together? The three of us?", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "sfx", "ko": "파앗", "en": "FWAP" },
+        {
+          "kind": "window",
+          "alt": "Close on him: a small orb of shinsu, like light held under water, wavers above his open hand.",
+          "shot": { "camera": { "pos": [1.6, 0.9, 3.6], "target": [0.15, 0.6, 0], "fov": 30 }, "mood": "floor-2", "shinsu": { "baang": 1, "myun": 0.5, "soo": 0.6 }, "fx": { "ripples": true, "particles": true } },
+          "episodes": null, "verified": false, "season": 1
+        },
+        { "kind": "narration", "text": "He knows nothing about shinsu, the water-like force that fills the Tower. He learns it faster than anyone can explain it.", "episodes": null, "verified": false, "season": 1 }
+      ]
+    },
+    {
+      "id": "tests",
+      "title": "Part 1: The Second Floor tests",
+      "part": "p1",
+      "mood": "tests",
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "Season 1: the Second Floor's tests and the Position Test. Positions per the existing ledger rows. Episode ranges unverified.",
+      "shot": { "camera": { "pos": [-3.2, 0.2, 5.6], "target": [0, 0.4, 0], "fov": 34 }, "mood": "tests", "shinsu": { "baang": 2, "myun": 0.45, "soo": 0.7 }, "fx": { "ripples": true, "particles": true } },
+      "panels": [
+        { "kind": "narration", "text": "Test after test. Teams form and break. Every round, the crowd of Regulars gets smaller.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "tight" },
+        { "kind": "sfx", "ko": "쏴아", "en": "SHAAA" },
+        { "kind": "bubble", "speaker": "khun", "style": "speech", "text": "Stop worrying about the others. Worry about passing.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "bubble", "speaker": "baam", "style": "speech", "text": "If I only worry about myself, what's the point of getting there?", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "normal" },
+        { "kind": "narration", "text": "Then the Position Test. Every Regular is given a role on the team.", "episodes": null, "verified": false, "season": 1 },
+        {
+          "kind": "window",
+          "alt": "Floating cubes of light hang in a loose ring around the figure, like lighthouses marking a field.",
+          "shot": { "camera": { "pos": [2.6, 1.6, 6.4], "target": [0, 0.8, 0], "fov": 36 }, "mood": "tests", "setPiece": "lighthouses", "shinsu": { "baang": 1, "myun": 0.4, "soo": 0.6 }, "fx": { "ripples": true, "particles": true } },
+          "episodes": null, "verified": false, "season": 1
+        },
+        { "kind": "narration", "text": "Rak, Spear Bearer: the front-line hitter. Khun, Light Bearer: he sees the whole field and calls the plays.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "narration", "text": "Baam, Wave Controller: he shapes the shinsu itself.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "sfx", "ko": "파앗", "en": "FWAP" },
+        {
+          "kind": "window",
+          "alt": "Shinsu surges around him in rings, the water lighting up cyan from below.",
+          "shot": { "camera": { "pos": [0.4, 0.35, 5.2], "target": [0, 0.5, 0], "fov": 32 }, "mood": "tests", "shinsu": { "baang": 3, "myun": 0.55, "soo": 0.85 }, "fx": { "ripples": true, "particles": true, "speedlines": true } },
+          "episodes": null, "verified": false, "season": 1
+        },
+        { "kind": "bubble", "speaker": "baam", "style": "thought", "text": "Every test I pass brings me a floor closer to Rachel.", "episodes": null, "verified": false, "season": 1 }
+      ]
+    },
+    {
+      "id": "last-test",
+      "title": "The Last Test",
+      "part": "last-test",
+      "mood": "last-test",
+      "veiled": true,
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "The final test of Season 1 on the Second Floor, where Rachel betrays Baam. Tone over detail. Panels marked spoiler sit behind the optional veil (Q6). Episode range unverified.",
+      "shot": { "camera": { "pos": [0.8, -0.4, 13], "target": [0, 8, -50], "fov": 42 }, "mood": "last-test", "shinsu": { "baang": 1, "myun": 0.25, "soo": 0.4 }, "fx": { "ripples": true, "particles": false } },
+      "panels": [
+        { "kind": "narration", "text": "The last test of the Second Floor. He has come this far for one person.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "long" },
+        { "kind": "bubble", "speaker": "rachel", "style": "whisper", "text": "I'm sorry, Baam. This is the only way I get to keep climbing.", "episodes": null, "verified": false, "season": 1, "spoiler": true },
+        { "kind": "gutter", "size": "long", "spoiler": true },
+        { "kind": "narration", "text": "A hand at his back. Then nothing under his feet.", "episodes": null, "verified": false, "season": 1, "spoiler": true },
+        {
+          "kind": "window",
+          "size": "tall",
+          "alt": "Grey light draining to black. The figure, very small, falls away from the camera into the dark.",
+          "shot": { "camera": { "pos": [0, 4.5, 6], "target": [0, -0.4, 0], "fov": 40 }, "mood": "last-test", "shinsu": { "baang": 1, "myun": 0.1, "soo": 0.2 }, "fx": { "ripples": false, "particles": false } },
+          "episodes": null, "verified": false, "season": 1, "spoiler": true
+        },
+        { "kind": "gutter", "size": "long", "tone": "black", "spoiler": true },
+        { "kind": "narration", "text": "Rachel was the one who pushed. She kept climbing.", "episodes": null, "verified": false, "season": 1, "spoiler": true },
+        { "kind": "gutter", "size": "long", "tone": "black" },
+        { "kind": "narration", "text": "End of Part 1.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "long", "transition": "tear" }
+      ]
+    },
+    {
+      "id": "gap",
+      "title": "Time passes",
+      "part": "gap",
+      "mood": "viole",
+      "episodes": null,
+      "verified": false,
+      "season": 2,
+      "note": "Transition between Season 1 and Season 2. No claim beyond 'time passes'; how long is deliberately not stated.",
+      "panels": [
+        { "kind": "gutter", "size": "long", "tone": "black" },
+        { "kind": "narration", "text": "Time passes. The Tower doesn't wait for anyone.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "gutter", "size": "long", "tone": "black" },
+        { "kind": "narration", "text": "And somewhere in the dark, a new name starts to spread.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "gutter", "size": "normal", "tone": "black" }
+      ]
+    },
+    {
+      "id": "viole",
+      "title": "Part 2: Jyu Viole Grace",
+      "part": "p2",
+      "mood": "viole",
+      "episodes": null,
+      "verified": false,
+      "season": 2,
+      "note": "Opening of Season 2 only: the new name, FUG Slayer Candidate, colder and stronger, distance from old friends, Thorn, Green April, several Baangs. No arc specifics. Episode ranges unverified.",
+      "shot": { "camera": { "pos": [1.5, -0.45, 8.2], "target": [0, 1.5, -6], "fov": 36 }, "mood": "viole", "shinsu": { "baang": 1, "myun": 0.45, "soo": 0.6 }, "fx": { "ripples": true, "particles": true } },
+      "panels": [
+        { "kind": "narration", "text": "Night. A Regular climbs under another name: Jyu Viole Grace.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "narration", "text": "A Slayer Candidate of FUG, a secret organization at odds with the Tower's rulers.", "episodes": null, "verified": false, "season": 2, "note": "FUG described only in broad terms; wording on the VERIFY list." },
+        {
+          "kind": "window",
+          "alt": "Night. The figure in a long black coat stands on dark water, back turned, an orb of shinsu at his side.",
+          "shot": { "camera": { "pos": [-1.9, 0.7, 4.6], "target": [0, 0.8, 0], "fov": 30 }, "mood": "viole", "shinsu": { "baang": 1, "myun": 0.45, "soo": 0.75 }, "fx": { "ripples": true, "particles": true } },
+          "episodes": null, "verified": false, "season": 2
+        },
+        { "kind": "bubble", "speaker": "baam", "style": "speech", "text": "Call me Viole. Nothing else.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "narration", "text": "Colder now, and much stronger. He keeps the friends he made at a distance, so what follows him can't reach them.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "gutter", "size": "normal" },
+        { "kind": "narration", "text": "He doesn't fight empty-handed any more.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "sfx", "ko": "파앗", "en": "FWAP" },
+        {
+          "kind": "window",
+          "size": "tall",
+          "alt": "A swarm of crimson shards whirls around him and snaps into a single line: fragments of the weapon called Thorn.",
+          "shot": { "camera": { "pos": [2.2, 0.5, 4.8], "target": [0, 0.9, 0], "fov": 34 }, "mood": "viole", "setPiece": "thorn-shards", "shinsu": { "baang": 1, "myun": 0.4, "soo": 0.8 }, "fx": { "ripples": true, "particles": true, "speedlines": true } },
+          "episodes": null, "verified": false, "season": 2
+        },
+        { "kind": "narration", "text": "Thorn: he carries fragments of a legendary weapon.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "gutter", "size": "tight" },
+        { "kind": "sfx", "ko": "쏴아", "en": "SHAAA" },
+        {
+          "kind": "window",
+          "alt": "A thin emerald light trailing a ribbon cuts across the dark: the Ignition Weapon Green April.",
+          "shot": { "camera": { "pos": [-2.6, 1.1, 5.4], "target": [0, 1, 0], "fov": 34 }, "mood": "workshop", "setPiece": "green-april", "shinsu": { "baang": 1, "myun": 0.4, "soo": 0.8 }, "fx": { "ripples": true, "particles": true } },
+          "episodes": null, "verified": false, "season": 2
+        },
+        { "kind": "narration", "text": "Green April: an Ignition Weapon he fights with, alongside Thorn.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "gutter", "size": "tight" },
+        { "kind": "sfx", "ko": "쿠웅", "en": "KRRM" },
+        {
+          "kind": "window",
+          "size": "tall",
+          "alt": "Five separate orbs of shinsu circle him at once, each one held steady.",
+          "shot": { "camera": { "pos": [0.3, 0.6, 6.4], "target": [0, 0.6, 0], "fov": 32 }, "mood": "viole", "shinsu": { "baang": 5, "myun": 0.5, "soo": 0.9 }, "fx": { "ripples": true, "particles": true, "speedlines": true } },
+          "episodes": null, "verified": false, "season": 2
+        },
+        { "kind": "narration", "text": "Several Baangs at once, each one precise. The boy from the cave would not recognize him.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "bubble", "speaker": "baam", "style": "thought", "text": "I'm still climbing. Just not the way I used to.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "gutter", "size": "long", "tone": "black" },
+        { "kind": "narration", "text": "The story so far ends here. The codex follows.", "episodes": null, "verified": false, "season": 2 }
+      ]
+    }
+  ]
 }
