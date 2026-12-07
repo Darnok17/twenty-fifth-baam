@@ -1,4 +1,44 @@
 {
   "version": 1,
-  "characters": []
+  "characters": [
+    {
+      "id": "baam",
+      "name": "Baam",
+      "line": "The boy from the cave who opened the Tower's door himself to follow Rachel.",
+      "position": "Wave Controller",
+      "episodes": [1, 1],
+      "verified": true,
+      "season": 1,
+      "note": "Speaker for strip bubbles. The line covers the episode 1 beats only; the position is a Season 1 claim (unverified range, see ledger)."
+    },
+    {
+      "id": "rachel",
+      "name": "Rachel",
+      "line": "The girl who found Baam in the cave and left to climb the Tower.",
+      "episodes": [1, 1],
+      "verified": true,
+      "season": 1,
+      "note": "Speaker for strip bubbles. Nothing about her beyond episode 1 and the end of Season 1 is used."
+    },
+    {
+      "id": "khun",
+      "name": "Khun",
+      "line": "A sharp strategist Baam teams up with on the Second Floor.",
+      "position": "Light Bearer",
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "Speaker for strip bubbles. Family background deliberately left out."
+    },
+    {
+      "id": "rak",
+      "name": "Rak",
+      "line": "A towering spear fighter Baam teams up with on the Second Floor.",
+      "position": "Spear Bearer",
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "Speaker for strip bubbles."
+    }
+  ]
 }

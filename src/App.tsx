@@ -3,8 +3,9 @@ import StatsPanel from './components/StatsPanel'
 import { baam as data } from './content'
 import glbUrl from './assets/baam.glb?url'
 import { fetchModel } from './lib/model'
-import { setState, useStore } from './lib/store'
-import { moodFor } from './lib/toc'
+import { prefersReducedMotion, setState, useStore } from './lib/store'
+import { moodFor, toc } from './lib/toc'
+import { goToChapter } from './lib/scroll'
 import { webglAvailable } from './lib/webgl'
 import { SceneErrorBoundary, StaticScene } from './components/SceneFallback'
 import ShinsuControls from './components/ShinsuControls'
@@ -91,19 +92,55 @@ const codexShots = (mood: Mood): { file: Shot; lab: Shot } => ({
 const showShotDebug =
   import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === 'shots'
 
+// "Twenty‑Fifth Baam" as words of letters for the title drop (a non-breaking hyphen keeps "Twenty‑Fifth" whole)
+const TITLE_WORDS = ['Twenty‑Fifth', 'Baam']
+
 function Cover() {
   return (
     <Chapter id="cover" kicker="Start" title="Cover" mood="viole" header={false}>
       <SceneWindow size="full" className="cover" shot={COVER_SHOT} shotId="cover" alt="The 3D stage: a figure in a long black coat holding an orb of shinsu, standing on water at night with the Tower rising behind.">
         <div className="cover__title">
           <p lang="ko" className="cover__ko font-kr font-black">{data.nativeName}</p>
-          <h1 id="cover-title" tabIndex={-1} className="cover__en display uppercase">
-            Twenty{'‑'}Fifth Baam
+          {/* The title letters itself in (CSS, skipped with reduced motion); the h1 keeps one accessible name */}
+          <h1 id="cover-title" tabIndex={-1} className="cover__en display uppercase" aria-label="Twenty-Fifth Baam">
+            {TITLE_WORDS.map((w, wi) => [
+              wi > 0 ? ' ' : null,
+              <span key={wi} className="cover__word" aria-hidden="true">
+                {[...w].map((ch, ci) => (
+                  <span key={ci} className="cover__letter" style={{ animationDelay: `${0.35 + (wi * 7 + ci) * 0.045}s` }}>
+                    {ch}
+                  </span>
+                ))}
+              </span>,
+            ])}
           </h1>
           <p className="cover__scope">A fan-made scroll through Tower of God. {data.scope}.</p>
         </div>
         <p className="cover__cue" aria-hidden="true">Scroll to read ↓</p>
       </SceneWindow>
+      <nav className="cell cover-toc" aria-labelledby="cover-toc-title">
+        <h2 id="cover-toc-title" className="cover-toc__title display uppercase">Episodes</h2>
+        <ol className="cover-toc__list">
+          {toc
+            .filter((t) => t.id !== 'cover')
+            .map((t) => (
+              <li key={t.id}>
+                <a
+                  href={`#${t.id}`}
+                  className="cover-toc__item"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    goToChapter(t.id, prefersReducedMotion)
+                  }}
+                >
+                  <span className="cover-toc__kicker">{t.kicker}</span>
+                  <span>{t.title}</span>
+                </a>
+              </li>
+            ))}
+        </ol>
+        <p className="cover-toc__note">Every line of dialogue here is an original paraphrase, and the story stops at the end of Season 2.</p>
+      </nav>
     </Chapter>
   )
 }
