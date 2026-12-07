@@ -1,4 +1,49 @@
 {
   "version": 1,
-  "floors": []
+  "floors": [
+    {
+      "id": "entrance",
+      "floor": null,
+      "name": "The way in",
+      "line": "The bottom of the Tower, where Baam opened the door himself and walked in.",
+      "ring": 0,
+      "episodes": [1, 1],
+      "verified": true,
+      "season": 1,
+      "note": "No floor number: the map only says this is where he entered."
+    },
+    {
+      "id": "second-floor",
+      "floor": 2,
+      "name": "The Second Floor",
+      "line": "Where he teams up with Khun and Rak, takes the Position Test and comes to the last test that ends Part 1.",
+      "ring": 2,
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "The only numbered stop. Same claims as the story strip's Part 1 rows."
+    },
+    {
+      "id": "higher",
+      "floor": null,
+      "name": "Higher floors",
+      "line": "Part 2 picks him up again years later, much further up. Exact floor numbers stay off this map until they are checked.",
+      "ring": 15,
+      "episodes": null,
+      "verified": false,
+      "season": 2,
+      "note": "Deliberately generic: which numbered floors Season 2 visits is a VERIFY item."
+    },
+    {
+      "id": "top",
+      "floor": null,
+      "name": "The top",
+      "line": "Where every climb points. Nobody on this map gets there.",
+      "ring": 33,
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "Premise-level only: nobody in range reaches it on this map."
+    }
+  ]
 }

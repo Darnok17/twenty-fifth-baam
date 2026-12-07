@@ -15,6 +15,7 @@ const STORY_PANEL_KINDS = ['narration', 'bubble', 'window']
 const SET_PIECES = ['door', 'lighthouses', 'thorn-shards', 'green-april', 'train', 'floor-rings']
 const PANEL_KINDS = ['narration', 'bubble', 'sfx', 'window', 'interactive', 'gutter']
 const PARTS = ['prologue', 'p1', 'last-test', 'gap', 'p2']
+const TOWER_RINGS = 34 // keep in sync with TOWER_RINGS in src/content/types.ts
 const INTERACTIVE_ACTIONS = ['hold-door', 'release', 'shinsu-lab', 'position-test', 'tower-climb']
 // Keep in sync with SFX_HANGUL in src/content/types.ts and the README's subset command
 const SFX_HANGUL = '쿠웅파앗쏴아'
@@ -165,19 +166,59 @@ const checkers = {
   'characters.json'(d) {
     requireFields('characters', d, { characters: 'array' })
     if (d?.version !== 1) fail('characters', '"version" must be 1')
+    const ids = new Set((d?.characters ?? []).map((c) => c?.id))
+    if (ids.size !== (d?.characters ?? []).length) fail('characters', 'duplicate character id')
     eachArray('characters.characters', d?.characters, (w, c) => {
       requireFields(w, c, { id: 'string', name: 'string', line: 'string' })
       sourced(w, c)
+      if (c?.tie !== undefined && (typeof c.tie !== 'string' || !c.tie)) fail(w, '"tie" must be a non-empty string')
+      if (c?.links !== undefined) {
+        if (!Array.isArray(c.links)) fail(w, '"links" must be an array of character ids')
+        else for (const l of c.links) if (!ids.has(l) || l === c.id) fail(w, `link "${l}" is not another character in characters.json`)
+      }
     })
   },
 
   'floors.json'(d) {
     requireFields('floors', d, { floors: 'array' })
     if (d?.version !== 1) fail('floors', '"version" must be 1')
+    const ids = new Set()
     eachArray('floors.floors', d?.floors, (w, f) => {
-      requireFields(w, f, { floor: 'number', name: 'string', line: 'string' })
+      requireFields(w, f, { id: 'string', name: 'string', line: 'string', ring: 'number' })
       sourced(w, f)
+      if (ids.has(f?.id)) fail(w, `duplicate floor id "${f.id}"`)
+      ids.add(f?.id)
+      // Floor numbers are only given where certain; everything else stays generic (null)
+      if (!('floor' in (f ?? {})) || !(f.floor === null || (Number.isInteger(f.floor) && f.floor >= 1)))
+        fail(w, '"floor" must be a whole number >= 1, or null for an unnumbered stop')
+      if (!(Number.isInteger(f?.ring) && f.ring >= 0 && f.ring < TOWER_RINGS)) fail(w, `"ring" must be a whole number 0–${TOWER_RINGS - 1}`)
     })
+    // The map climbs: stops go bottom to top
+    const rings = (d?.floors ?? []).map((f) => f?.ring)
+    if (rings.some((r, i) => i > 0 && !(r > rings[i - 1]))) fail('floors', 'stops must be listed bottom to top (rising "ring")')
+  },
+
+  'quiz.json'(d) {
+    requireFields('quiz', d, { intro: 'string', questions: 'array' })
+    if (d?.version !== 1) fail('quiz', '"version" must be 1')
+    let positions = []
+    try {
+      positions = JSON.parse(readFileSync(join(DIR, 'baam.json'), 'utf8')).positions.map((p) => p.name)
+    } catch {
+      // baam.json reports its own errors
+    }
+    const ids = new Set()
+    eachArray('quiz.questions', d?.questions, (w, q) => {
+      requireFields(w, q, { id: 'string', text: 'string', options: 'array' })
+      if (ids.has(q?.id)) fail(w, `duplicate question id "${q.id}"`)
+      ids.add(q?.id)
+      if (Array.isArray(q?.options) && q.options.length < 2) fail(w, 'needs at least 2 options')
+      eachArray(`${w}.options`, q?.options, (w2, o) => {
+        requireFields(w2, o, { text: 'string', position: 'string' })
+        if (typeof o?.position === 'string' && !positions.includes(o.position)) fail(w2, `position "${o.position}" is not in baam.json positions`)
+      })
+    })
+    if (Array.isArray(d?.questions) && (d.questions.length < 3 || d.questions.length > 6)) fail('quiz', 'keep the test to 3–6 questions')
   },
 }
 

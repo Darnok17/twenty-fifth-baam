@@ -31,8 +31,9 @@ npm run build:artifact  # build for the Claude artifact preview -> dist-artifact
 | File | What it does |
 |---|---|
 | `src/content/baam.json` | All text and stats, with separate Part 1 and Part 2 content. Every story claim carries `episodes`, `verified` and `season`. Edit this to change content. |
-| `src/content/types.ts` | Types for all content: the character profile, plus the chapters/panels, characters and floors used by the upcoming story strip. |
-| `src/content/chapters.json` · `characters.json` · `floors.json` | Story strip and codex content. `chapters.json` holds one placeholder demo chapter (generic text, unverified) until the story chapters land. |
+| `src/content/types.ts` | Types for all content: the character profile, the story strip's chapters and panels, and the codex's characters, floors and quiz. |
+| `src/content/chapters.json` | The story strip: chapters, panels and the shot for each chapter and window. |
+| `src/content/characters.json` · `floors.json` · `quiz.json` | Codex content: bubble speakers and the relationship map (one line and a tie label each), the Tower map's stops (a floor number only where certain), and the Position Test's questions (written for this page, not from the series). |
 | `src/content/ledger.md` | The canon ledger: every story claim, where it's used, its episode range, and the VERIFY checklist. |
 | `scripts/check-content.mjs` | Fails the build if any content goes past episode 450, lacks an episode reference, or is missing fields. Prints what still needs verifying. |
 | `docs/overhaul/PLAN.md` | The plan for the webtoon-style overhaul, with a status entry per milestone. |
@@ -46,8 +47,9 @@ npm run build:artifact  # build for the Claude artifact preview -> dist-artifact
 | `src/components/mood.ts` | The eight mood palettes for the 3D stage and blending between any two. |
 | `src/components/TowerWorld.tsx` | The Tower backdrop, shinsu water, ripples, click shockwave, rising shinsu particles. |
 | `src/components/pose.ts` | Poses the skeleton in code (the model has no animations): stance, raised arm, breathing, head tracking. |
-| `src/components/StatsPanel.tsx` | The character sheet (in the codex at the end of the strip), the Part 1 / Part 2 switch and the Positions tabs. |
-| `src/components/ShinsuControls.tsx` | The Baang / Myun / Soo sliders. |
+| `src/components/codex/` | The codex's five bonus pages after the story. `Codex` holds the chapter shells (in the main bundle) and lazy-loads each page: `CharacterFile` (the dossier, Part 1 / Part 2 switch, positions, fan ratings), `Relationships` (SVG constellation with a plain list fallback), `ShinsuLab` (sticky interactive window, Baang/Myun/Soo explainers, Thorn and Green April showcases), `PositionTest` (the quiz) and `TowerMap` (scroll climbs the Tower). `shots.ts` has their shots. |
+| `src/components/ShinsuControls.tsx` | The Baang / Myun / Soo sliders (used by the shinsu lab). |
+| `src/components/scene/setpieces/` | Procedural set pieces (door, lighthouses, Thorn, Green April, train, floor rings), each a lazy chunk mounted near the shots naming it. `floorRings.ts` is how the Tower map tells the rings which floors to mark and light. |
 | `src/components/era.ts` | Compatibility wrapper: the old day/night `useEra` API on top of `mood.ts`. |
 | `src/components/SceneFallback.tsx` | What shows if WebGL isn't available or the 3D code fails to load. |
 | `src/lib/store.ts` | Tiny shared store: loading progress, era, shinsu controls, wave, pointer position, reader chapter/progress/mood and visible windows. |
