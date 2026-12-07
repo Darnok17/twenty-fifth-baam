@@ -3,6 +3,9 @@ import type { Shot } from '../../content/types'
 import { trackWindow } from '../../lib/scroll'
 import { registerShot } from '../../lib/shots'
 import { useLabInput } from './labInput'
+import Halftone from './fx/Halftone'
+import SpeedLines from './fx/SpeedLines'
+import { useImpactLevel } from './fx/impact'
 
 /*
  * A transparent cut-out in the strip that shows the fixed 3D stage behind it. While any window
@@ -16,6 +19,9 @@ import { useLabInput } from './labInput'
  * An `interactive` window (the shinsu lab) takes pointer and keyboard input instead: drag to
  * turn, click to release, arrows / + / − / Space when focused (see labInput.ts), and shows a
  * visible hint saying so. Anything placed inside a window, like the controls, opts back in.
+ *
+ * Impact windows (shots with `fx.speedlines`) get radial speed lines and a halftone screen
+ * over the stage, fading in as the window reaches the middle of the viewport.
  */
 export default function SceneWindow({
   alt,
@@ -45,6 +51,8 @@ export default function SceneWindow({
     [shot, shotId, interactive],
   )
   useLabInput(ref, interactive)
+  const impact = !!shot?.fx?.speedlines
+  useImpactLevel(ref, impact)
 
   return (
     <div
@@ -52,10 +60,17 @@ export default function SceneWindow({
       className={`scene-window ${className}`}
       data-size={size}
       data-interactive={interactive || undefined}
+      data-impact={impact || undefined}
       {...(interactive
         ? { tabIndex: 0, role: 'group', 'aria-label': alt, 'aria-describedby': hint ? hintId : undefined }
         : {})}
     >
+      {impact && (
+        <>
+          <Halftone />
+          <SpeedLines />
+        </>
+      )}
       {!interactive && <p className="sr-only">{alt}</p>}
       {interactive && hint && (
         <p id={hintId} className="scene-window__hint">

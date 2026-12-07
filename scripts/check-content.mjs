@@ -12,6 +12,7 @@ const MAX_EPISODE = 450 // keep in sync with MAX_EPISODE in src/content/types.ts
 const SEASONS = [1, 2]
 const DIR = 'src/content'
 const STORY_PANEL_KINDS = ['narration', 'bubble', 'window']
+const SET_PIECES = ['door', 'lighthouses', 'thorn-shards', 'green-april', 'train', 'floor-rings']
 const PANEL_KINDS = ['narration', 'bubble', 'sfx', 'window', 'interactive', 'gutter']
 const PARTS = ['prologue', 'p1', 'last-test', 'gap', 'p2']
 const INTERACTIVE_ACTIONS = ['hold-door', 'release', 'shinsu-lab', 'position-test', 'tower-climb']
@@ -111,6 +112,7 @@ const checkers = {
       if (s.shinsu !== undefined && !(isObj(s.shinsu) && ['baang', 'myun', 'soo'].every((k) => typeof s.shinsu[k] === 'number')))
         fail(w, 'shinsu needs numeric baang, myun and soo')
       if (s.fx !== undefined && !isObj(s.fx)) fail(w, 'fx must be an object')
+      if (s.setPiece !== undefined && !SET_PIECES.includes(s.setPiece)) fail(w, `"setPiece" must be one of ${SET_PIECES.join(' | ')}`)
     }
     let speakers = new Set()
     try {
@@ -147,6 +149,8 @@ const checkers = {
         if (p.kind === 'window' && p.size !== undefined && !['normal', 'tall'].includes(p.size)) fail(w2, '"size" must be normal | tall')
         if (p.kind === 'interactive' && !INTERACTIVE_ACTIONS.includes(p.action)) fail(w2, `"action" must be one of ${INTERACTIVE_ACTIONS.join(' | ')}`)
         if (p.kind === 'gutter' && !['tight', 'normal', 'long'].includes(p.size)) fail(w2, '"size" must be tight | normal | long')
+        if (p.kind === 'gutter' && p.transition !== undefined && p.transition !== 'tear') fail(w2, '"transition" must be tear')
+        if (p.kind === 'sfx' && p.after !== undefined && p.after !== 'door-open') fail(w2, '"after" must be door-open')
         if (p.kind === 'sfx' && typeof p.ko === 'string') {
           const missing = [...p.ko].filter((ch) => /[\uAC00-\uD7A3]/.test(ch) && !SFX_HANGUL.includes(ch))
           if (missing.length) fail(w2, `hangul ${missing.join('')} is not in the Black Han Sans subset (${SFX_HANGUL}); regenerate it (README) and update SFX_HANGUL`)

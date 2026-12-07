@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { suspend } from 'suspend-react'
 import { fetchModel } from '../../lib/model'
-import { getState, pointer, prefersReducedMotion, setState, waveStrength } from '../../lib/store'
+import { flashStrength, getState, pointer, prefersReducedMotion, setState, waveStrength } from '../../lib/store'
 import { shinsuLive } from '../../lib/shots'
 import { createPowerPose } from '../pose'
 import { useMood } from '../mood'
@@ -278,7 +278,8 @@ function ShinsuOrb({ ref }: { ref: React.RefObject<THREE.Group | null> }) {
   useFrame(({ camera }) => {
     const w = waveStrength(1)
     const { soo, baang } = shinsuLive
-    if (light.current) light.current.intensity = 1.5 + soo * 3 + baang * 0.4 + w * 30
+    // The light spike is the flash part of a wave: rate-capped, and off with reduced motion
+    if (light.current) light.current.intensity = 1.5 + soo * 3 + baang * 0.4 + flashStrength(1) * 30
     // A ring of light expanding outward when a wave is released, always facing the camera
     const age = 1 - Math.sqrt(w)
     if (burst.current) {

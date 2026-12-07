@@ -19,11 +19,11 @@ export default function Panel({ panel, side, id }: { panel: PanelData; side: 'le
     case 'bubble':
       return <Bubble speaker={speakerName(panel.speaker)} text={panel.text} style={panel.style} side={side} />
     case 'sfx':
-      return <Sfx ko={panel.ko} en={panel.en} />
+      return <Sfx ko={panel.ko} en={panel.en} after={panel.after} />
     case 'window':
       return <SceneWindow alt={panel.alt} shot={panel.shot} shotId={id} size={panel.size} />
     case 'gutter':
-      return <Gutter size={panel.size} tone={panel.tone} />
+      return <Gutter size={panel.size} tone={panel.tone} transition={panel.transition} />
     case 'interactive':
       if (panel.action === 'hold-door') return <HoldDoor label={panel.label} />
       // The other interactive moments (Release, the quiz...) arrive in later milestones

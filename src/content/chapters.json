@@ -33,7 +33,7 @@
         { "kind": "gutter", "size": "long", "tone": "black" },
         { "kind": "narration", "text": "Nobody chose him. He found the door and opened it himself.", "episodes": [1, 1], "verified": true, "season": 1 },
         { "kind": "interactive", "action": "hold-door", "label": "Press and hold to open the door" },
-        { "kind": "sfx", "ko": "쿠웅", "en": "KRRM" },
+        { "kind": "sfx", "ko": "쿠웅", "en": "KRRM", "after": "door-open" },
         {
           "kind": "window",
           "size": "tall",
@@ -145,7 +145,8 @@
         { "kind": "gutter", "size": "long", "tone": "black", "spoiler": true },
         { "kind": "narration", "text": "Rachel was the one who pushed. She kept climbing.", "episodes": null, "verified": false, "season": 1, "spoiler": true },
         { "kind": "gutter", "size": "long", "tone": "black" },
-        { "kind": "narration", "text": "End of Part 1.", "episodes": null, "verified": false, "season": 1 }
+        { "kind": "narration", "text": "End of Part 1.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "long", "transition": "tear" }
       ]
     },
     {
@@ -159,9 +160,9 @@
       "note": "Transition between Season 1 and Season 2. No claim beyond 'time passes'; how long is deliberately not stated.",
       "panels": [
         { "kind": "gutter", "size": "long", "tone": "black" },
-        { "kind": "narration", "enter": "fade", "text": "Time passes. The Tower doesn't wait for anyone.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "narration", "text": "Time passes. The Tower doesn't wait for anyone.", "episodes": null, "verified": false, "season": 2 },
         { "kind": "gutter", "size": "long", "tone": "black" },
-        { "kind": "narration", "enter": "fade", "text": "And somewhere in the dark, a new name starts to spread.", "episodes": null, "verified": false, "season": 2 },
+        { "kind": "narration", "text": "And somewhere in the dark, a new name starts to spread.", "episodes": null, "verified": false, "season": 2 },
         { "kind": "gutter", "size": "normal", "tone": "black" }
       ]
     },

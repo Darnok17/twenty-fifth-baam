@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Shot } from '../../content/types'
 import { getState, prefersReducedMotion } from '../../lib/store'
-import { frameStats, fxLive, getShotKey, labOrbit, shinsuLive, type ShotKey } from '../../lib/shots'
+import { forcedSetPieces, frameStats, fxLive, getShotKey, labOrbit, setPieceLive, shinsuLive, type ShotKey } from '../../lib/shots'
 import { live, moodTarget } from '../mood'
 
 /*
@@ -145,6 +145,12 @@ export default function ShotDirector() {
     fxLive.ripples = lerp(has(sa.fx?.ripples, true), has(sb.fx?.ripples, true), m)
     fxLive.particles = lerp(has(sa.fx?.particles, true), has(sb.fx?.particles, true), m)
     fxLive.speedlines = lerp(has(sa.fx?.speedlines, false), has(sb.fx?.speedlines, false), m)
+
+    // --- Set pieces: how much of each is in the blend (they fade and scale with it) ---
+    for (const k in setPieceLive) setPieceLive[k as keyof typeof setPieceLive] = 0
+    if (sa.setPiece) setPieceLive[sa.setPiece] += 1 - m
+    if (sb.setPiece) setPieceLive[sb.setPiece] += m
+    for (const p of forcedSetPieces) setPieceLive[p] = 1
 
     // --- Reduced-motion cut: a quick fade from the sky color, drawn just in front of the lens ---
     const f = fade.current

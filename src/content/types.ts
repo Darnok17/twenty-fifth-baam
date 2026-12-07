@@ -117,11 +117,15 @@ export type Mood = 'cave' | 'floor-2' | 'tests' | 'last-test' | 'viole' | 'works
 
 export type Vec3 = [x: number, y: number, z: number]
 
+/** Procedural 3D set pieces (src/components/scene/setpieces/), mounted only near shots naming them. */
+export const SET_PIECES = ['door', 'lighthouses', 'thorn-shards', 'green-april', 'train', 'floor-rings'] as const
+export type SetPiece = (typeof SET_PIECES)[number]
+
 /** What the 3D stage shows while a chapter or window is on screen (plan §2). */
 export interface Shot {
   camera: { pos: Vec3; target: Vec3; fov: number }
   mood: Mood
-  setPiece?: 'door' | 'lighthouses' | 'thorn-shards' | 'green-april' | 'train' | 'floor-rings'
+  setPiece?: SetPiece
   shinsu?: { baang: number; myun: number; soo: number }
   fx?: { ripples?: boolean; particles?: boolean; speedlines?: boolean }
 }
@@ -161,6 +165,8 @@ export interface SfxPanel extends PanelBase {
   kind: 'sfx'
   ko: string
   en: string
+  /** 'door-open': stays hidden (keeping its space) until the reader opens the prologue door. */
+  after?: 'door-open'
 }
 
 /** Transparent cut-out onto the 3D stage. Story-bearing (its description tells the beat). */
@@ -185,6 +191,8 @@ export interface GutterPanel extends PanelBase {
   kind: 'gutter'
   size: 'tight' | 'normal' | 'long'
   tone?: 'black' | 'white'
+  /** 'tear': the chapter's paper tears open onto black as it scrolls by (the Part 1 → Part 2 gap). */
+  transition?: 'tear'
 }
 
 export type Panel = NarrationPanel | BubblePanel | SfxPanel | WindowPanel | InteractivePanel | GutterPanel

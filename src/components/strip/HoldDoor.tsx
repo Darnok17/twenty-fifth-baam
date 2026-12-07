@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
-import { prefersReducedMotion, releaseWave, setState } from '../../lib/store'
+import { prefersReducedMotion, releaseWave, setDoorHold, setState } from '../../lib/store'
 
 /*
- * "Press and hold to open the door" (prologue). A plain DOM panel; M4 dresses it up and
- * adds the 3D door, which reads `doorOpenAt` from the store.
+ * "Press and hold to open the door" (prologue). A plain DOM panel driving the 3D door set
+ * piece (scene/setpieces/Door.tsx): it writes the hold progress into `doorHold` every frame
+ * and `doorOpenAt` into the store once open. The KRRM after it waits for that (Sfx `after`).
  *
  * How it opens:
  *   - mouse, pen or touch: hold the button for HOLD_MS; letting go early drains it back
@@ -33,6 +34,7 @@ export default function HoldDoor({ label }: { label: string }) {
     holding.current = false
     cancelAnimationFrame(raf.current)
     value.current = 1
+    setDoorHold(1)
     setProgress(1)
     setOpen(true)
     setState({ doorOpenAt: performance.now() })
@@ -44,6 +46,7 @@ export default function HoldDoor({ label }: { label: string }) {
     last.current = now
     const v = holding.current ? value.current + dt / HOLD_MS : value.current - dt / DRAIN_MS
     value.current = Math.min(1, Math.max(0, v))
+    setDoorHold(value.current)
     // Reduced motion: show the fill in quarter steps rather than a continuous sweep
     setProgress(prefersReducedMotion ? Math.floor(value.current * 4) / 4 : value.current)
     if (value.current >= 1) return finish()
