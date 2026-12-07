@@ -348,3 +348,45 @@ A `ShotDirector` blends between the current and next shot using section progress
 - **Checked:** lint, check:content, build and build:artifact pass. Playwright (headless Chromium, SwiftShader) at 1440×900 and 390×844: every chapter, no horizontal overflow, no reading text under 16px in the strip; hold-to-open with the mouse (a short tap doesn't open it, a 1.5 s hold does), with Space held (an Enter tap doesn't, the page doesn't scroll), and with a synthetic assistive-tech click; the veil (inert, empty to the accessibility tree except its buttons; reveal moves focus; the HUD switch lifts it and survives a reload); reduced motion (no title drop, no fades, no SFX pop, the hold still works).
 - **Deferred to M4:** the door, lighthouse, Thorn and Green April set pieces (declared in the shots, not drawn yet), the page tear for the Gap (a fade for now), and the SFX only appearing after the door opens.
 
+
+### M4: Set pieces and FX (branch `overhaul/m4-setpieces-fx`, stacked on M3)
+- **Set pieces** in `src/components/scene/setpieces/`. All are procedural (primitives, simple materials, canvas-drawn glow textures) and abstract; none copies an in-story design.
+  - `Door`: a frame of light bars with two dark leaves on the shinsu sea, behind him. While the reader holds the prologue button the leaves strain open a crack (`doorHold`). Once `doorOpenAt` is set they swing open and light spills across the water.
+  - `Lighthouses`: framed glass cubes with bright cores and faint beams in a loose ring (Position Test).
+  - `ThornShards`: a swarm of crimson-black splinters that snaps into one line, holds, then scatters.
+  - `GreenApril`: an emerald needle looping around him with a tapered ribbon trail. The trail samples the path in the past, so it doesn't depend on frame rate and also works as a still.
+  - `Train`: a generic night train on the horizon with lit windows. No chapter names it yet.
+  - `FloorRings`: glowing rings on chosen Tower floors with a pulsing current floor. `setpieces/floorRings.ts` holds the marks for M5's Tower map. The Tower layout moved to `src/components/tower.ts` so both can share it.
+  - **Mounting.** `setpieces/index.tsx` mounts only the pieces named by the two shots being blended or the shot just before or after them (`nearbySetPieces` in `lib/shots.ts`). Each piece is its own lazy chunk of 2–4 KB, and leaving the area unmounts it. `ShotDirector` writes `setPieceLive` (0..1 per piece) from the shot mix, and pieces fade or scale with it.
+  - **Mood and tier.** Every piece takes its colors from the mood palette (`useMood`). On the low tier they use fewer instances and unlit materials, with no beams, halo or door point light.
+  - **Reduced motion.** Pieces hold a still pose. The door doesn't swing and its light fades up.
+  - **Dev only:** `?setpiece=train,floor-rings` forces pieces on, and `?quality=low` forces the low tier.
+- **Shot FX** in `src/components/strip/fx/`:
+  - `SpeedLines`: radial SVG wedges.
+  - `Halftone`: a CSS dot screen.
+  - Impact windows (shots with `fx.speedlines`) get both, faded by `--impact`, which `fx/impact.ts` measures from the window's distance to the viewport middle. That rAF loop runs only while the window is on screen.
+  - In 3D, `fxLive.speedlines` makes the rising particles stream faster.
+  - SFX panels carry a light halftone. On first entry they pop, give a 0.38 s shake of about 3 px, and call `releaseWave()`.
+  - `PageTear`: the Last Test's paper ends in a ragged SVG edge over black. Scrolling (ScrollTrigger scrub via `trackProgress`) moves the tear up the page while a torn strip falls away. A new `transition: "tear"` gutter at the end of `last-test` uses it. It replaces the Gap's caption fades, which are removed from the content.
+  - **Reduced motion:** no pop, no shake, no wave from SFX, static speed lines, and a still torn edge.
+- **Photosensitivity.** Waves are split into motion (shockwave, particles, Baangs thrown outward) and a separate flash (bloom swell and the orb's light spike, via `flashStrength`). Flashes are spaced at least 340 ms apart, so there are never more than 3 per second, and there are none with reduced motion. Checked by firing a wave every 40 ms for 1 s: 3 flashes. Nothing strobes full-screen.
+- **M3 leftover fixed.** The door's KRRM (`"after": "door-open"` on the SFX panel) keeps its space but stays hidden until the door opens, then pops.
+- **Content model and check.** New optional fields: `after: 'door-open'` on SFX panels and `transition: 'tear'` on gutters. `SET_PIECES` is now exported from `types.ts`. `check-content` validates `setPiece`, `after` and `transition`. No new story facts and no episode claims changed.
+- **Sizes.** Main JS is 274.4 KB (budget 280; +2.7 KB). The Scene chunk is 1,284.3 KB (+1.5 KB over M3's 1,282.8 KB). Set-piece chunks add 15.8 KB in total, `PageTear` 1.4 KB and `common` 0.8 KB, so 3D growth is about 18 KB against the 150 KB budget. No new dependencies. The render pause with no window on screen is unchanged.
+- **Checked.**
+  - lint (0 warnings), check:content, build and build:artifact pass.
+  - Playwright (headless Chromium, SwiftShader) at 1440×900 and 390×844:
+    - the door shut, then opened by a mouse hold
+    - KRRM hidden before the door opens and shown after
+    - lighthouses, Thorn, Green April and the Baangs window
+    - an SFX impact and the speed-line window
+    - the tear at two scroll points
+    - reduced motion (no shake or pop attributes, speed-line animation `none`, still tear, open door)
+    - the low tier (`?quality=low`)
+    - train and floor rings forced on
+    - no horizontal overflow
+- **Deferred.**
+  - Real-GPU frame rates (SwiftShader only here).
+  - `train` stays unreferenced until a chapter needs it (Season 2's train arc isn't in the strip).
+  - `FloorRings` gets wired to the Tower map in M5.
+  - The hold button still changes width when its label switches to "The door is open" (M3 behaviour).

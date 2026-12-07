@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { getState } from '../lib/store'
 import { fxLive } from '../lib/shots'
 import { useMood } from './mood'
+import { TOWER_FLOORS, TOWER_ORIGIN } from './tower'
 
 /* A soft radial glow texture (fades on every edge, so planes never show hard borders) */
 function useSoftGlow(inner: string, mid: string) {
@@ -35,17 +36,7 @@ const lineBrightMat = new THREE.MeshBasicMaterial({ toneMapped: false, fog: fals
  * Built from stacked cylinders. Each floor is a body + a wider ledge with a glowing edge.
  * fog={false} on the materials so the distance fog doesn't erase it. */
 export function TowerBackdrop() {
-  const floors = useMemo(() => {
-    const out: { y: number; r: number; h: number; bright: boolean }[] = []
-    let y = 0
-    for (let i = 0; i < 34; i++) {
-      const r = 2.3 * Math.pow(0.955, i) + 0.35
-      const h = 2.1 + (i % 3 === 0 ? 0.9 : 0)
-      out.push({ y, r, h, bright: i % 4 === 1 })
-      y += h
-    }
-    return out
-  }, [])
+  const floors = TOWER_FLOORS
 
   const backGlow = useSoftGlow('rgba(80,160,230,0.32)', 'rgba(40,90,160,0.12)')
   const baseHaze = useSoftGlow('rgba(110,180,235,0.35)', 'rgba(60,120,190,0.12)')
@@ -67,7 +58,7 @@ export function TowerBackdrop() {
   })
 
   return (
-    <group position={[0, -5, -50]}>
+    <group position={TOWER_ORIGIN}>
       {/* Backlight so the silhouette separates from the sky */}
       <mesh position={[0, 16, -6]}>
         <planeGeometry args={[30, 70]} />
@@ -230,7 +221,8 @@ export function RisingShinsu({ count = 110 }) {
     const t = clock.elapsedTime
     const at = getState().waveAt
     const age = at ? (performance.now() - at) / 1000 : 99
-    const surge = age < 1.6 ? 1 + (1 - age / 1.6) * 7 : 1 // particles rush upward after a wave
+    // particles rush upward after a wave, and stream faster on speed-line shots
+    const surge = (age < 1.6 ? 1 + (1 - age / 1.6) * 7 : 1) * (1 + fxLive.speedlines * 2.5)
     if (!heights.current || heights.current.length !== count) {
       heights.current = Float32Array.from(seeds, (s) => s.y)
     }

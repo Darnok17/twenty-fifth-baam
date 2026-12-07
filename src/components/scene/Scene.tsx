@@ -8,6 +8,7 @@ import { BackGlow, CharacterModel, ModelErrorBoundary, type ModelConfig } from '
 import Lights from './Lights'
 import Post from './Post'
 import ShotDirector from './ShotDirector'
+import SetPieces from './setpieces'
 
 /*
  * The persistent 3D stage behind the strip. This file only composes the parts:
@@ -15,6 +16,8 @@ import ShotDirector from './ShotDirector'
  *   Lights.tsx        key, rim and fill lights plus the mood's ambient
  *   ShotDirector.tsx  camera, mood, shinsu and FX from the scroll position
  *   Post.tsx          bloom, vignette, grain, tone mapping
+ *   setpieces/        door, lighthouses, Thorn, Green April, train, floor rings; each is
+ *                     mounted only near a shot that names it, and lazy-loaded
  *   ../TowerWorld.tsx the Tower, the shinsu sea and its effects
  *   ../mood.ts        mood palettes (MoodController applies sky and fog)
  * The stage takes no pointer input itself; the shinsu lab window feeds it (see
@@ -22,8 +25,12 @@ import ShotDirector from './ShotDirector'
  */
 export default function Scene({ model }: { model: ModelConfig }) {
   // Quality: start lower on small screens; drop further if the frame rate struggles
+  // (dev only: ?quality=low forces the low tier, for checking it on a desktop)
   const [quality, setQuality] = useState<'high' | 'low'>(() =>
-    typeof window !== 'undefined' && window.innerWidth < 700 ? 'low' : 'high',
+    typeof window !== 'undefined' &&
+    (window.innerWidth < 700 || (import.meta.env.DEV && new URLSearchParams(window.location.search).get('quality') === 'low'))
+      ? 'low'
+      : 'high',
   )
   const dpr: [number, number] = quality === 'high' ? [1, 2] : [1, 1.25]
 
@@ -56,6 +63,7 @@ export default function Scene({ model }: { model: ModelConfig }) {
         </ModelErrorBoundary>
 
         <TowerBackdrop />
+        <SetPieces quality={quality} />
         <BackGlow />
         <PerformanceMonitor onDecline={() => setQuality('low')} />
         <ShinsuWater resolution={quality === 'high' ? 512 : 256} />

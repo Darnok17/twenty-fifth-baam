@@ -89,6 +89,15 @@ export function onFirstEnter(el: Element, fn: () => void) {
   })
 }
 
+/** Report 0..1 progress as the element scrolls from `start` to `end` (ScrollTrigger positions). */
+export function trackProgress(el: Element, start: string, end: string, fn: (p: number) => void) {
+  return withScrollTrigger((ScrollTrigger) => {
+    const st = ScrollTrigger.create({ trigger: el, start, end, onUpdate: (s) => fn(s.progress), onRefresh: (s) => fn(s.progress) })
+    fn(st.progress)
+    return () => st.kill()
+  })
+}
+
 /**
  * Overall progress through the strip. Also re-measures every trigger when the strip's height
  * changes (fonts arriving, the Part 1 / Part 2 switch reflowing the codex, images...), because

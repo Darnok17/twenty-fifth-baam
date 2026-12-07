@@ -1,4 +1,4 @@
-import type { Shot } from '../content/types'
+import { SET_PIECES, type SetPiece, type Shot } from '../content/types'
 import { getState, setState } from './store'
 
 /*
@@ -122,8 +122,44 @@ export function nudgeLab(dYaw: number, dPitch: number, zoomFactor = 1) {
 /** Shinsu in his hand, blended between shots (the lab uses the sliders instead). */
 export const shinsuLive = { baang: getState().baang, myun: getState().myun, soo: getState().soo }
 
-/** FX levels, 0..1, blended between shots. speedlines is carried for M4's set pieces. */
+/** FX levels, 0..1, blended between shots. speedlines also drives the DOM speed lines' 3D echo
+ *  (particles rush upward); the radial lines themselves are drawn in the window (strip/fx). */
 export const fxLive = { ripples: 1, particles: 1, speedlines: 0 }
+
+/* ---------- Set pieces ---------- */
+
+/** How much of each set piece is in the current blend, 0..1 (ShotDirector writes it every frame). */
+export const setPieceLive = Object.fromEntries(SET_PIECES.map((p) => [p, 0])) as Record<SetPiece, number>
+
+/** Dev only: `?setpiece=train,floor-rings` shows set pieces no chapter references yet. */
+export const forcedSetPieces: SetPiece[] =
+  import.meta.env.DEV && typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('setpiece') ?? '')
+        .split(',')
+        .filter((p): p is SetPiece => (SET_PIECES as readonly string[]).includes(p))
+    : []
+
+/**
+ * Set pieces to keep mounted: those named by the two shots being blended and by one key on
+ * either side, so a piece is built (and its lazy chunk fetched) before its window arrives and
+ * dropped once the reader has moved on. Returns a stable string ("door,lighthouses") so a
+ * store selector only re-renders when the set changes.
+ */
+export function nearbySetPieces(fromId: string, toId: string) {
+  if (dirty && typeof window !== 'undefined') measure()
+  const near = new Set<SetPiece>(forcedSetPieces)
+  const i = ordered.findIndex((k) => k.id === fromId)
+  const j = ordered.findIndex((k) => k.id === toId)
+  if (i >= 0 || j >= 0) {
+    const lo = Math.max(0, Math.min(i < 0 ? j : i, j < 0 ? i : j) - 1)
+    const hi = Math.min(ordered.length - 1, Math.max(i, j) + 1)
+    for (let k = lo; k <= hi; k++) {
+      const p = ordered[k].shot.setPiece
+      if (p) near.add(p)
+    }
+  }
+  return SET_PIECES.filter((p) => near.has(p)).join(',')
+}
 
 /** Frame rate measured by ShotDirector (0 while the canvas is paused). Read by the debug overlay. */
 export const frameStats = { fps: 0, at: 0 }

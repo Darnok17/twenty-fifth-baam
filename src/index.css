@@ -601,3 +601,77 @@ body {
   pointer-events: none;
 }
 .shot-debug b { color: #7fd3ff; font-weight: 600; }
+
+/* ==========================================================================
+ * Set pieces and FX (M4): speed lines, halftone, impact shake, the door's
+ * KRRM waiting for the door, the page tear
+ * ========================================================================== */
+
+/* Impact windows: speed lines and halftone over the stage, faded by --impact (fx/impact.ts) */
+.scene-window[data-impact] { --impact: 0; overflow: hidden; }
+.scene-window > .fx-speedlines,
+.scene-window > .fx-halftone { pointer-events: none; }
+.fx-speedlines {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  color: color-mix(in srgb, var(--panel-fg) 78%, transparent);
+  opacity: calc(var(--impact, 1) * 0.7);
+  transform-origin: 50% 50%;
+}
+.fx-speedlines path { fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes speed-drift { from { transform: scale(1); } to { transform: scale(1.07) rotate(0.8deg); } }
+  .fx-speedlines { animation: speed-drift 1.6s ease-in-out infinite alternate; }
+}
+
+.fx-halftone {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle at center, var(--halftone-ink, var(--panel-fg)) 0 32%, transparent 36%);
+  background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 38%, #000 100%);
+  mask-image: radial-gradient(ellipse at center, transparent 38%, #000 100%);
+  opacity: calc(var(--impact, 1) * 0.42);
+  pointer-events: none;
+}
+/* SFX panels: a light, fixed screen from one corner, behind the lettering */
+.cell--sfx { position: relative; }
+.cell--sfx > .sfx { z-index: 1; }
+.fx-halftone[data-variant="sfx"] {
+  --halftone-ink: var(--sfx-drop);
+  background-size: 9px 9px;
+  -webkit-mask-image: radial-gradient(ellipse at 85% 85%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 85% 85%, #000 0%, transparent 70%);
+  opacity: 0.32;
+}
+
+/* The small shake an SFX panel gives on impact (Sfx.tsx sets data-shake; never with reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes panel-shake {
+    0%, 100% { transform: none; }
+    20% { transform: translate(-3px, 1px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, 2px); }
+    80% { transform: translate(1px, -1px); }
+  }
+  .cell--sfx[data-shake="in"] { animation: panel-shake 0.38s linear 0.12s both; }
+}
+
+/* The door's KRRM keeps its space but stays hidden until the door opens */
+.cell--sfx[data-waiting] > * { visibility: hidden; }
+
+/* The page tear (fx/PageTear.tsx): the sheet's torn edge climbs the page and a strip falls away, both by --tear */
+.gutter--tear { position: relative; height: min(95vh, 900px); background: #050506; overflow: hidden; }
+.fx-tear { --tear: 0; position: absolute; inset: 0; }
+.fx-tear svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.fx-tear__paper { fill: var(--panel-bg); }
+.fx-tear__fiber {
+  fill: none;
+  stroke: color-mix(in srgb, var(--panel-bg) 45%, #ffffff);
+  stroke-width: 2.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+.fx-tear__sheet, .fx-tear__strip { transform-box: view-box; }
+.fx-tear__sheet { transform: translateY(calc(var(--tear) * -82%)); }
+.fx-tear__strip {
+  transform-origin: 30% 80%;
+  transform: translateY(calc(var(--tear) * 40%)) rotate(calc(var(--tear) * 9deg));
+  opacity: calc(1 - var(--tear) * 1.4);
+}

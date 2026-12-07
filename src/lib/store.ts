@@ -115,14 +115,43 @@ if (typeof window !== 'undefined') {
   })
 }
 
+/*
+ * Waves and flashes. A wave (the lab's Release, the door opening, an SFX impact panel) always
+ * moves things: the shockwave on the water, the Baangs thrown outward, the particles rushing
+ * up. The bright part, the bloom and light spike, is a separate "flash" with its own clock:
+ *   - photosensitivity: at most one flash every MIN_FLASH_GAP_MS, so never more than 3 per
+ *     second however fast waves arrive (rapid clicks, several SFX panels in a row)
+ *   - reduced motion: no flashes at all
+ * The flash is a soft bloom swell on the 3D stage, never a full-screen high-contrast strobe.
+ */
+const MIN_FLASH_GAP_MS = 340
+let flashAt = 0
+
 export function releaseWave() {
-  setState({ waveAt: performance.now() })
+  const now = performance.now()
+  if (!prefersReducedMotion && now - flashAt >= MIN_FLASH_GAP_MS) flashAt = now
+  setState({ waveAt: now })
+}
+
+const decay = (at: number, seconds: number) => {
+  if (!at) return 0
+  const age = (performance.now() - at) / 1000 / seconds
+  return age >= 1 ? 0 : (1 - age) * (1 - age)
 }
 
 /** 1 right when a wave fires, easing to 0 over `seconds` */
 export function waveStrength(seconds = 1.2) {
-  const at = state.waveAt
-  if (!at) return 0
-  const age = (performance.now() - at) / 1000 / seconds
-  return age >= 1 ? 0 : (1 - age) * (1 - age)
+  return decay(state.waveAt, seconds)
+}
+
+/** Like waveStrength, but only for waves allowed to flash (rate-capped, none with reduced motion). */
+export function flashStrength(seconds = 1.2) {
+  return decay(flashAt, seconds)
+}
+
+/** How far the reader is holding the prologue door open, 0..1 (HoldDoor writes it every frame
+ *  while held; the 3D door reads it). A plain object, so holding causes no React renders. */
+export const doorHold = { value: 0 }
+export function setDoorHold(v: number) {
+  doorHold.value = v
 }

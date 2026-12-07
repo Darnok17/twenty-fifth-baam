@@ -2,14 +2,15 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Bloom, EffectComposer, Noise, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
-import { waveStrength } from '../../lib/store'
+import { flashStrength } from '../../lib/store'
 import { useMood } from '../mood'
 
-/* Bloom that flashes brighter when a wave is released */
+/* Bloom that swells when a wave is released. flashStrength is rate-capped (at most 3 flashes a
+ * second) and stays 0 with reduced motion; see releaseWave in src/lib/store.ts. */
 function WaveBloom() {
   const bloom = useRef<{ intensity: number }>(null)
   useFrame(() => {
-    if (bloom.current) bloom.current.intensity = 0.75 + waveStrength(0.7) * 1.1
+    if (bloom.current) bloom.current.intensity = 0.75 + flashStrength(0.7) * 1.1
   })
   return <Bloom ref={bloom as never} mipmapBlur intensity={0.75} luminanceThreshold={1} luminanceSmoothing={0.2} />
 }
