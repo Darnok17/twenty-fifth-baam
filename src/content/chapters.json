@@ -1,4 +1,35 @@
 {
   "version": 1,
-  "chapters": []
+  "chapters": [
+    {
+      "id": "demo",
+      "title": "Demo: the panel kit",
+      "part": "prologue",
+      "mood": "tests",
+      "episodes": null,
+      "verified": false,
+      "season": 1,
+      "note": "M1 placeholder chapter that shows each strip primitive. Generic text only, no story claims; replaced by real chapters in M3.",
+      "panels": [
+        { "kind": "narration", "text": "Placeholder caption. Narration boxes like this one carry the voice-over; the real chapters arrive in a later update.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "tight" },
+        { "kind": "bubble", "speaker": "placeholder-speaker", "style": "speech", "text": "This is a placeholder line in a normal speech bubble.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "bubble", "speaker": "second-placeholder-speaker", "style": "whisper", "text": "And this one is whispered, so its outline is dashed.", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "normal" },
+        { "kind": "sfx", "ko": "쿠웅", "en": "KRRM" },
+        {
+          "kind": "window",
+          "alt": "A window onto the 3D stage: the figure on the water, with the Tower in the distance.",
+          "shot": { "camera": { "pos": [0, 0.5, 6.6], "target": [0, 0.2, 0], "fov": 32 }, "mood": "tests" },
+          "episodes": null, "verified": false, "season": 1
+        },
+        { "kind": "bubble", "speaker": "placeholder-speaker", "style": "shout", "text": "A shouted placeholder line!", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "sfx", "ko": "파앗", "en": "FWAP" },
+        { "kind": "bubble", "speaker": "second-placeholder-speaker", "style": "thought", "text": "A placeholder thought, trailing off in little circles…", "episodes": null, "verified": false, "season": 1 },
+        { "kind": "gutter", "size": "long", "tone": "black" },
+        { "kind": "sfx", "ko": "쏴아", "en": "SHAAA" },
+        { "kind": "narration", "text": "End of the demo chapter. The codex follows.", "episodes": null, "verified": false, "season": 1 }
+      ]
+    }
+  ]
 }

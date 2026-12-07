@@ -1,0 +1,33 @@
+import type { Panel as PanelData } from '../../content/types'
+import { speakerName } from '../../content'
+import Bubble from './Bubble'
+import Caption from './Caption'
+import Gutter from './Gutter'
+import SceneWindow from './SceneWindow'
+import Sfx from './Sfx'
+
+/*
+ * One entry from chapters.json → the matching strip primitive. `side` alternates speech
+ * bubbles left and right within a chapter, as when two people talk across a panel.
+ */
+export default function Panel({ panel, side }: { panel: PanelData; side: 'left' | 'right' }) {
+  switch (panel.kind) {
+    case 'narration':
+      return <Caption text={panel.text} />
+    case 'bubble':
+      return <Bubble speaker={speakerName(panel.speaker)} text={panel.text} style={panel.style} side={side} />
+    case 'sfx':
+      return <Sfx ko={panel.ko} en={panel.en} />
+    case 'window':
+      return <SceneWindow alt={panel.alt} />
+    case 'gutter':
+      return <Gutter size={panel.size} tone={panel.tone} />
+    case 'interactive':
+      // The interactive moments (hold the door, Release, the quiz...) arrive in later milestones
+      return (
+        <div className="cell">
+          <p className="caption">{panel.label}</p>
+        </div>
+      )
+  }
+}

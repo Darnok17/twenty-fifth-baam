@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { Mood } from '../content/types'
 
 /*
  * A tiny shared store (no library needed). Different parts of the page talk through it:
@@ -7,6 +8,8 @@ import { useSyncExternalStore } from 'react'
  *   - the Part 1 / Part 2 switch changes the theme of both the page and the 3D scene
  *   - the Baang / Myun / Soo controls reshape the shinsu in his hand
  *   - clicking the scene fires a "shinsu wave" that the 3D effects listen for
+ *   - the reader (src/lib/scroll.ts) reports the chapter on screen, how far through it the
+ *     reader is, and how many scene windows are visible (the canvas pauses at zero)
  */
 export type Era = 'p1' | 'p2'
 
@@ -19,12 +22,35 @@ type State = {
   baang: number // 1..5 separate units of shinsu
   myun: number // 0..1 size of each unit
   soo: number // 0..1 density of each unit
+  chapter: string // id of the chapter crossing the middle of the viewport (see src/lib/toc.ts)
+  chapterProgress: number // 0..1 through that chapter
+  stripProgress: number // 0..1 through the whole strip (top progress line)
+  windowsVisible: number // scene windows at least partly on screen; 0 pauses the canvas
+  mood: Mood // palette of the current chapter, mirrored on <html data-mood>
 }
 
-let state: State = { progress: 0, modelReady: false, waveAt: 0, era: 'p2', eraSwitched: false, baang: 1, myun: 0.45, soo: 0.6 }
+let state: State = {
+  progress: 0,
+  modelReady: false,
+  waveAt: 0,
+  era: 'p2',
+  eraSwitched: false,
+  baang: 1,
+  myun: 0.45,
+  soo: 0.6,
+  chapter: 'cover',
+  chapterProgress: 0,
+  stripProgress: 0,
+  windowsVisible: 0,
+  mood: 'viole',
+}
 const listeners = new Set<() => void>()
 
 export function setState(patch: Partial<State>) {
+  // Scroll updates arrive every frame; skip the copy and the listeners when nothing changed
+  let changed = false
+  for (const k in patch) if (patch[k as keyof State] !== state[k as keyof State]) changed = true
+  if (!changed) return
   state = { ...state, ...patch }
   listeners.forEach((l) => l())
 }
