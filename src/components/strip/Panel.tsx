@@ -8,9 +8,10 @@ import Sfx from './Sfx'
 
 /*
  * One entry from chapters.json → the matching strip primitive. `side` alternates speech
- * bubbles left and right within a chapter, as when two people talk across a panel.
+ * bubbles left and right within a chapter, as when two people talk across a panel. `id` is
+ * unique along the strip (chapter id + index) and names a window's shot key.
  */
-export default function Panel({ panel, side }: { panel: PanelData; side: 'left' | 'right' }) {
+export default function Panel({ panel, side, id }: { panel: PanelData; side: 'left' | 'right'; id: string }) {
   switch (panel.kind) {
     case 'narration':
       return <Caption text={panel.text} />
@@ -19,7 +20,7 @@ export default function Panel({ panel, side }: { panel: PanelData; side: 'left' 
     case 'sfx':
       return <Sfx ko={panel.ko} en={panel.en} />
     case 'window':
-      return <SceneWindow alt={panel.alt} />
+      return <SceneWindow alt={panel.alt} shot={panel.shot} shotId={id} />
     case 'gutter':
       return <Gutter size={panel.size} tone={panel.tone} />
     case 'interactive':

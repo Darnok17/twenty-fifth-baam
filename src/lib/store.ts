@@ -10,6 +10,7 @@ import type { Mood } from '../content/types'
  *   - clicking the scene fires a "shinsu wave" that the 3D effects listen for
  *   - the reader (src/lib/scroll.ts) reports the chapter on screen, how far through it the
  *     reader is, and how many scene windows are visible (the canvas pauses at zero)
+ *   - src/lib/shots.ts reports which two shots the stage is blending, and how far
  */
 export type Era = 'p1' | 'p2'
 
@@ -27,6 +28,10 @@ type State = {
   stripProgress: number // 0..1 through the whole strip (top progress line)
   windowsVisible: number // scene windows at least partly on screen; 0 pauses the canvas
   mood: Mood // palette of the current chapter, mirrored on <html data-mood>
+  shotFrom: string // shot key behind the middle of the viewport (see src/lib/shots.ts)
+  shotTo: string // next shot key ahead of it
+  shotMix: number // 0..1 blend from shotFrom to shotTo
+  labEngaged: boolean // pointer over, or focus inside, the shinsu lab window (head tracking on)
 }
 
 let state: State = {
@@ -43,6 +48,10 @@ let state: State = {
   stripProgress: 0,
   windowsVisible: 0,
   mood: 'viole',
+  shotFrom: 'cover',
+  shotTo: 'cover',
+  shotMix: 0,
+  labEngaged: false,
 }
 const listeners = new Set<() => void>()
 

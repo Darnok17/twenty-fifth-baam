@@ -38,15 +38,17 @@ npm run build:artifact  # build for the Claude artifact preview -> dist-artifact
 | `docs/overhaul/PLAN.md` | The plan for the webtoon-style overhaul, with a status entry per milestone. |
 | `src/App.tsx` | Reader layout: the fixed 3D stage, the strip (cover, story chapters, codex) and the HUD. Lazy-loads the 3D scene and starts the model download immediately. |
 | `src/components/strip/` | Strip primitives: `Strip`, `Chapter`, `Panel`, `Gutter`, `Bubble`, `Caption`, `Sfx`, `SceneWindow`, driven by the panel types in `src/content/types.ts`. |
-| `src/components/hud/` | Reader HUD: progress line with the current chapter, and the episode list drawer. |
+| `src/components/hud/` | Reader HUD: progress line with the current chapter, the episode list drawer, and the dev-only shot debug overlay (`?debug=shots`). |
 | `src/lib/scroll.ts` | ScrollTrigger → store: current chapter, chapter and strip progress, visible scene windows. |
 | `src/lib/toc.ts` | Reader table of contents and the mood for each chapter. |
-| `src/components/Scene.tsx` | The 3D scene: model loading, anime outline, camera sweep, shinsu orb, lighting, post-processing, adaptive quality. |
+| `src/components/scene/` | The 3D stage: `Scene` (composes the parts, adaptive quality, render pause), `Character` (model loading, anime outline, shinsu orb), `Lights`, `Post` (post-processing) and `ShotDirector` (scroll-driven camera, mood, shinsu and FX). |
+| `src/lib/shots.ts` | Shot keys along the strip: finds the two shots around the middle of the viewport and the mix between them; the shinsu lab's orbit offsets. |
+| `src/components/mood.ts` | The eight mood palettes for the 3D stage and blending between any two. |
 | `src/components/TowerWorld.tsx` | The Tower backdrop, shinsu water, ripples, click shockwave, rising shinsu particles. |
 | `src/components/pose.ts` | Poses the skeleton in code (the model has no animations): stance, raised arm, breathing, head tracking. |
 | `src/components/StatsPanel.tsx` | The character sheet (in the codex at the end of the strip), the Part 1 / Part 2 switch and the Positions tabs. |
 | `src/components/ShinsuControls.tsx` | The Baang / Myun / Soo sliders. |
-| `src/components/era.ts` | Blends the 3D scene between day (Part 1) and night (Part 2). |
+| `src/components/era.ts` | Compatibility wrapper: the old day/night `useEra` API on top of `mood.ts`. |
 | `src/components/SceneFallback.tsx` | What shows if WebGL isn't available or the 3D code fails to load. |
 | `src/lib/store.ts` | Tiny shared store: loading progress, era, shinsu controls, wave, pointer position, reader chapter/progress/mood and visible windows. |
 | `src/lib/model.ts` | Downloads the model with progress reporting. |

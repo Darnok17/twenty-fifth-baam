@@ -96,11 +96,25 @@ const checkers = {
   },
 
   'chapters.json'(d) {
+    const MOODS = ['cave', 'floor-2', 'tests', 'last-test', 'viole', 'workshop', 'hidden-floor', 'train']
+    const isVec3 = (v) => Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n))
+    // Shot shape (see `Shot` in src/content/types.ts): what the 3D stage shows for a chapter or window
+    const shot = (w, s) => {
+      if (!isObj(s)) return fail(w, 'expected an object')
+      if (!isObj(s.camera) || !isVec3(s.camera.pos) || !isVec3(s.camera.target) || typeof s.camera.fov !== 'number')
+        fail(w, 'camera needs pos [x, y, z], target [x, y, z] and a numeric fov')
+      if (!MOODS.includes(s.mood)) fail(w, `"mood" must be one of ${MOODS.join(' | ')}`)
+      if (s.shinsu !== undefined && !(isObj(s.shinsu) && ['baang', 'myun', 'soo'].every((k) => typeof s.shinsu[k] === 'number')))
+        fail(w, 'shinsu needs numeric baang, myun and soo')
+      if (s.fx !== undefined && !isObj(s.fx)) fail(w, 'fx must be an object')
+    }
     requireFields('chapters', d, { chapters: 'array' })
     if (d?.version !== 1) fail('chapters', '"version" must be 1')
     eachArray('chapters.chapters', d?.chapters, (w, c) => {
       requireFields(w, c, { id: 'string', title: 'string', part: 'string', mood: 'string', panels: 'array' })
       sourced(w, c)
+      if (c?.mood !== undefined && !MOODS.includes(c.mood)) fail(w, `"mood" must be one of ${MOODS.join(' | ')}`)
+      if (c?.shot !== undefined) shot(`${w}.shot`, c.shot)
       eachArray(`${w}.panels`, c?.panels, (w2, p) => {
         if (!PANEL_KINDS.includes(p?.kind)) return fail(w2, `"kind" must be one of ${PANEL_KINDS.join(' | ')}`)
         const req = {
@@ -113,6 +127,7 @@ const checkers = {
         }[p.kind]
         requireFields(w2, p, req)
         if (STORY_PANEL_KINDS.includes(p.kind)) sourced(w2, p)
+        if (p.kind === 'window' && isObj(p.shot)) shot(`${w2}.shot`, p.shot)
       })
     })
   },
